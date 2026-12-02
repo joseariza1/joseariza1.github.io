@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>NanoWallet V35.1 - Gráfica Interactiva y Eje Y Visible</title>
+    <title>NanoWallet V35.2 - Gráfica Interactiva y Control MSI</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -103,6 +103,54 @@
     </main>
 
     <button onclick="abrirModalMovimiento()" class="fixed bottom-8 right-6 w-16 h-16 bg-blue-600 text-white rounded-2xl shadow-2xl flex items-center justify-center text-3xl font-bold z-50 active:scale-90">+</button>
+
+    <!-- Modal para Detalle y Meses Pagados de un Plan MSI -->
+    <div id="modalDetalleMSI" class="modal">
+        <div class="bg-slate-900 w-full max-w-sm p-8 rounded-[2.5rem] border border-slate-800 space-y-5">
+            <input type="hidden" id="msiDetalleId">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-[8px] font-bold uppercase text-amber-500 tracking-widest italic">Estado del Plan MSI</p>
+                    <h2 id="msiDetalleTitulo" class="text-lg font-extrabold text-white uppercase mt-0.5"></h2>
+                    <p id="msiDetalleTarjeta" class="text-[9px] font-bold text-slate-400 uppercase"></p>
+                </div>
+                <button onclick="cerrarModal('modalDetalleMSI')" class="text-slate-400 font-bold bg-slate-800 w-8 h-8 rounded-full flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="bg-slate-800/50 p-4 rounded-2xl border border-white/5 space-y-2">
+                <div class="flex justify-between text-[10px] font-bold uppercase">
+                    <span class="text-slate-400">Mensualidad estimada:</span>
+                    <span id="msiDetalleCuota" class="text-amber-400 font-black">$0.00</span>
+                </div>
+                <div class="flex justify-between text-[10px] font-bold uppercase">
+                    <span class="text-slate-400">Saldo restante del plan:</span>
+                    <span id="msiDetalleRestanteMonto" class="text-white font-black">$0.00</span>
+                </div>
+                <div class="flex justify-between text-[10px] font-bold uppercase">
+                    <span class="text-slate-400">Meses pendientes:</span>
+                    <span id="msiDetallePendientes" class="text-blue-400 font-black">0</span>
+                </div>
+            </div>
+
+            <div class="space-y-2 text-center">
+                <p class="text-[9px] font-bold uppercase text-slate-400 tracking-wider">¿Cuántos meses ya has pagado?</p>
+                <div class="flex items-center justify-center gap-4 py-2">
+                    <button type="button" onclick="ajustarMesesPagadosMSI(-1)" class="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 text-lg font-black text-white active:scale-95">-</button>
+                    <div class="min-w-[110px]">
+                        <span id="msiMesesPagadosValor" class="text-3xl font-black text-green-400">0</span>
+                        <span id="msiMesesTotalTexto" class="text-xs font-bold text-slate-500"> / 0</span>
+                    </div>
+                    <button type="button" onclick="ajustarMesesPagadosMSI(1)" class="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 text-lg font-black text-white active:scale-95">+</button>
+                </div>
+                <p id="msiEstadoPagadoTexto" class="text-[9px] font-bold uppercase text-green-400"></p>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="guardarEstadoMSI()" class="flex-1 bg-amber-500 text-black p-4 rounded-xl font-extrabold uppercase text-xs">Guardar Estado</button>
+                <button type="button" onclick="abrirAbonoDesdeDetalleMSI()" class="bg-green-600 text-white px-4 rounded-xl font-bold uppercase text-[10px]">Abonar</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal para el Desglose de la Gráfica por Mes -->
     <div id="modalDetalleMes" class="modal">
@@ -243,7 +291,8 @@
     <script>
         let db = JSON.parse(localStorage.getItem('nanowallet_v35_0')) || { cuentas: [], movimientos: [], deudas: [] };
         let modoActual = 'Gasto';
-        let chartObligaciones = null; 
+        let chartObligaciones = null;
+        let msiPagadosTemporal = 0;
 
         function guardarLocal() { localStorage.setItem('nanowallet_v35_0', JSON.stringify(db)); render(); }
         
@@ -340,7 +389,7 @@
                     ori.saldo += monto;
                     if(document.getElementById('checkMSI').checked) {
                         const m = parseInt(document.getElementById('mesesMSI').value) || 1;
-                        mov.msi = { total: m, restantes: m };
+                        mov.msi = { total: m, restantes: m, montoOriginal: monto };
                     }
                 } else { ori.saldo -= monto; }
                 mov.txt = mov.txt || "Gasto";
@@ -363,6 +412,100 @@
             } else if(m.t === 'Gasto') {
                 if(ori.tipo === 'TDC') ori.saldo -= m.val; else ori.saldo += m.val;
             } else { ori.saldo -= m.val; }
+        }
+
+        function abrirDetalleMSI(movId) {
+            const m = db.movimientos.find(x => x.id == movId);
+            if (!m || !m.msi) return;
+            const tdc = db.cuentas.find(c => c.id == m.oId);
+
+            if (!m.msi.montoOriginal) {
+                m.msi.montoOriginal = m.msi.restantes > 0 ? (m.val / m.msi.restantes) * m.msi.total : m.val;
+            }
+
+            const totalMeses = m.msi.total;
+            const restantes = m.msi.restantes;
+            msiPagadosTemporal = Math.max(0, totalMeses - restantes);
+
+            document.getElementById('msiDetalleId').value = m.id;
+            document.getElementById('msiDetalleTitulo').innerText = m.txt || "Plan MSI";
+            document.getElementById('msiDetalleTarjeta').innerText = tdc ? `Tarjeta: ${tdc.nombre}` : "Tarjeta de Crédito";
+
+            refrescarVistaDetalleMSI(m);
+            mostrarModal('modalDetalleMSI');
+        }
+
+        function refrescarVistaDetalleMSI(m) {
+            const totalMeses = m.msi.total;
+            const restantesCalc = Math.max(0, totalMeses - msiPagadosTemporal);
+            const cuotaBase = (m.msi.montoOriginal || m.val) / totalMeses;
+            const montoRestanteCalc = restantesCalc === 0 ? 0 : (cuotaBase * restantesCalc);
+
+            document.getElementById('msiMesesPagadosValor').innerText = msiPagadosTemporal;
+            document.getElementById('msiMesesTotalTexto').innerText = ` / ${totalMeses}`;
+            document.getElementById('msiDetalleCuota').innerText = `$${cuotaBase.toLocaleString('es-MX', {minimumFractionDigits:2})}`;
+            document.getElementById('msiDetalleRestanteMonto').innerText = `$${montoRestanteCalc.toLocaleString('es-MX', {minimumFractionDigits:2})}`;
+            document.getElementById('msiDetallePendientes').innerText = `${restantesCalc} ${restantesCalc === 1 ? 'mes' : 'meses'}`;
+
+            const estadoTexto = document.getElementById('msiEstadoPagadoTexto');
+            if (msiPagadosTemporal === 0) {
+                estadoTexto.innerText = "Aún no has pagado ningún mes de este plan";
+                estadoTexto.className = "text-[9px] font-bold uppercase text-amber-400";
+            } else if (msiPagadosTemporal >= totalMeses) {
+                estadoTexto.innerText = "¡Has pagado todos los meses de este plan!";
+                estadoTexto.className = "text-[9px] font-bold uppercase text-green-400";
+            } else {
+                estadoTexto.innerText = `Ya pagaste ${msiPagadosTemporal} de ${totalMeses} meses`;
+                estadoTexto.className = "text-[9px] font-bold uppercase text-green-400";
+            }
+        }
+
+        function ajustarMesesPagadosMSI(delta) {
+            const mId = parseInt(document.getElementById('msiDetalleId').value);
+            const m = db.movimientos.find(x => x.id == mId);
+            if (!m || !m.msi) return;
+
+            const nuevoValor = msiPagadosTemporal + delta;
+            if (nuevoValor < 0 || nuevoValor > m.msi.total) return;
+
+            msiPagadosTemporal = nuevoValor;
+            refrescarVistaDetalleMSI(m);
+        }
+
+        function guardarEstadoMSI() {
+            const mId = parseInt(document.getElementById('msiDetalleId').value);
+            const m = db.movimientos.find(x => x.id == mId);
+            if (!m || !m.msi) return;
+
+            if (!m.msi.montoOriginal) {
+                m.msi.montoOriginal = m.msi.restantes > 0 ? (m.val / m.msi.restantes) * m.msi.total : m.val;
+            }
+
+            const totalMeses = m.msi.total;
+            const nuevosRestantes = Math.max(0, totalMeses - msiPagadosTemporal);
+            const cuotaBase = m.msi.montoOriginal / totalMeses;
+            const nuevoVal = nuevosRestantes === 0 ? 0 : parseFloat((cuotaBase * nuevosRestantes).toFixed(2));
+
+            const diferenciaVal = m.val - nuevoVal;
+            const tdc = db.cuentas.find(c => c.id == m.oId);
+            if (tdc && diferenciaVal !== 0) {
+                tdc.saldo = Math.max(0, tdc.saldo - diferenciaVal);
+            }
+
+            m.msi.restantes = nuevosRestantes;
+            m.val = nuevoVal;
+
+            cerrarModal('modalDetalleMSI');
+            guardarLocal();
+        }
+
+        function abrirAbonoDesdeDetalleMSI() {
+            const mId = parseInt(document.getElementById('msiDetalleId').value);
+            const m = db.movimientos.find(x => x.id == mId);
+            cerrarModal('modalDetalleMSI');
+            if (m) {
+                abrirModalAbonoUniversal(m.oId, 'TDC', m.id);
+            }
         }
 
         function abrirModalAbonoUniversal(id, tipo, movId = null) {
@@ -911,14 +1054,16 @@
             const msiTDC = db.movimientos.filter(m => m.msi && m.msi.restantes > 0);
             document.getElementById('listaMSI').innerHTML = msiTDC.map(m => {
                 const cuota = m.val / m.msi.restantes;
+                const mesesPagados = Math.max(0, m.msi.total - m.msi.restantes);
+                const etiquetaPagados = mesesPagados > 0 ? `${mesesPagados} ${mesesPagados === 1 ? 'mes pagado' : 'meses pagados'}` : `0 meses pagados`;
                 return `
-                <div class="bg-slate-900/50 p-4 rounded-2xl border border-amber-500/20 flex justify-between items-center">
+                <div onclick="abrirDetalleMSI(${m.id})" class="bg-slate-900/50 p-4 rounded-2xl border border-amber-500/20 flex justify-between items-center cursor-pointer active:scale-[0.99] transition-transform">
                     <div>
-                        <p class="text-[9px] font-bold text-white uppercase mb-1">${m.txt} <span class="text-amber-500 italic">(${m.msi.restantes}/${m.msi.total} MESES)</span></p>
+                        <p class="text-[9px] font-bold text-white uppercase mb-1">${m.txt} <span class="text-amber-500 italic">(${m.msi.restantes}/${m.msi.total} RESTAN)</span></p>
                         <p class="text-lg text-amber-500 font-black tracking-tighter">$${cuota.toLocaleString('es-MX', {minimumFractionDigits:2})} <span class="text-[8px] font-normal text-slate-500">al mes</span></p>
-                        <p class="text-[7px] text-slate-500 uppercase font-bold">Resta: $${m.val.toLocaleString('es-MX', {minimumFractionDigits:2})}</p>
+                        <p class="text-[7px] text-green-400 uppercase font-bold mt-0.5">${etiquetaPagados} • Resta: $${m.val.toLocaleString('es-MX', {minimumFractionDigits:2})}</p>
                     </div>
-                    <button onclick="abrirModalAbonoUniversal(${m.oId}, 'TDC', ${m.id})" class="bg-amber-600 text-white px-3 py-2 rounded-lg text-[9px] font-bold uppercase italic">Saldar Mes</button>
+                    <button onclick="event.stopPropagation(); abrirModalAbonoUniversal(${m.oId}, 'TDC', ${m.id})" class="bg-amber-600 text-white px-3 py-2 rounded-lg text-[9px] font-bold uppercase italic">Saldar Mes</button>
                 </div>`;
             }).join('');
 
