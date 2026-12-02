@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>NanoWallet V35.3 - Gráfica Interactiva, MSI y Compras Corrientes TDC</title>
+    <title>NanoWallet V35.4 - Gráfica Interactiva, MSI y Compras Corrientes TDC</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -805,7 +805,6 @@
             let anioConsultado = hoy.getFullYear();
             let baseCalendar = new Date(anioConsultado, mesConsultado, 1);
             
-            let timestampInicioActual = new Date(hoy.getFullYear(), hoy.getMonth(), 1, 0, 0, 0, 0).getTime();
             let timestampInicioMes = new Date(baseCalendar.getFullYear(), baseCalendar.getMonth(), 1, 0, 0, 0, 0).getTime();
             let timestampFinMes = new Date(baseCalendar.getFullYear(), baseCalendar.getMonth() + 1, 0, 23, 59, 59, 999).getTime();
 
@@ -831,7 +830,7 @@
                 let tdcCorrienteMes = 0;
                 let tdcMSIMes = 0;
 
-                // Compras corrientes sin diferir (no pagadas)
+                // Compras corrientes sin diferir (no pagadas): siempre visibles en Este Mes (0) o en el mes de su límite de pago
                 let tdcGastosCorrientes = db.movimientos.filter(
                     m => m.oId == tdc.id && m.t === 'Gasto' && (!m.msi || m.msi.restantes <= 0) && !m.pagado && m.val > 0
                 );
@@ -839,24 +838,25 @@
                 tdcGastosCorrientes.forEach(m => {
                     let tMov = m.date || m.id;
                     let tLimitePago = calcularFechaLimiteDeGasto(tMov, dc, dl);
+                    let caeEnMesFuturo = (mesesHaciaAdelante > 0 && tLimitePago >= timestampInicioMes && tLimitePago <= timestampFinMes);
+                    let correspondeEsteMes = (mesesHaciaAdelante === 0 && (tLimitePago <= timestampFinMes || tLimitePago > timestampFinMes));
 
-                    // Si el límite cayó en este mes, o ya venció (<= inicio mes actual) y seguimos en "Este Mes" (mesesHaciaAdelante === 0)
-                    const correspondeEsteMes = (tLimitePago >= timestampInicioMes && tLimitePago <= timestampFinMes) ||
-                                               (mesesHaciaAdelante === 0 && tLimitePago < timestampInicioActual);
-
-                    if (correspondeEsteMes) {
-                        tdcCorrienteMes += m.val;
-                        tCorrientes += m.val;
-                        detalleConceptos.push({
-                            txt: `[${tdc.nombre}] ${m.txt} (Corriente)`,
-                            val: m.val,
-                            tipo: 'movimiento',
-                            id: m.id
-                        });
+                    if (caeEnMesFuturo || (mesesHaciaAdelante === 0 && !(tLimitePago > timestampFinMes && mesesHaciaAdelante === 0))) {
+                        // Si la fecha límite cae en un mes futuro (mesesHaciaAdelante > 0), solo se cuenta ahí; de lo contrario se cuenta en Este Mes (0)
+                        if (mesesHaciaAdelante === 0 || caeEnMesFuturo) {
+                            tdcCorrienteMes += m.val;
+                            tCorrientes += m.val;
+                            detalleConceptos.push({
+                                txt: `[${tdc.nombre}] ${m.txt} (Corriente)`,
+                                val: m.val,
+                                tipo: 'movimiento',
+                                id: m.id
+                            });
+                        }
                     }
                 });
 
-                // Si la tarjeta tiene saldo corriente inicial sin movimiento registrado, se refleja en "Este Mes"
+                // Saldo corriente adicional en la tarjeta no respaldado por movimientos individuales
                 let msiList = db.movimientos.filter(m => m.oId == tdc.id && m.msi && m.msi.restantes > 0 && m.val > 0);
                 let totalMSIPendienteTDC = msiList.reduce((acc, m) => acc + m.val, 0);
                 let totalCorrientesRegistrados = tdcGastosCorrientes.reduce((acc, m) => acc + m.val, 0);
@@ -866,7 +866,7 @@
                     tdcCorrienteMes += saldoCorrienteSinMov;
                     tCorrientes += saldoCorrienteSinMov;
                     detalleConceptos.push({
-                        txt: `[${tdc.nombre}] Saldo Corriente Anterior`,
+                        txt: `[${tdc.nombre}] Saldo Corriente`,
                         val: saldoCorrienteSinMov,
                         tipo: 'cuenta',
                         id: tdc.id
@@ -1115,7 +1115,6 @@
                     <button onclick="event.stopPropagation(); abrirModalAbonoUniversal(${d.id}, 'PERSONA')" class="bg-green-600 text-white text-[9px] font-bold px-3 py-2 rounded-lg uppercase">Abonar</button>
                 </div>`).join('');
 
-            // Renderizar compras corrientes con TDC (sin MSI)
             const tdcIds = new Set(db.cuentas.filter(c => c.tipo === 'TDC').map(c => String(c.id)));
             const comprasCorrientesTDC = db.movimientos.filter(
                 m => tdcIds.has(String(m.oId)) && m.t === 'Gasto' && (!m.msi || m.msi.restantes <= 0) && !m.pagado && m.val > 0
@@ -1142,7 +1141,6 @@
                 }).join('');
             }
 
-            // Renderizar compras a MSI
             const msiTDC = db.movimientos.filter(m => m.msi && m.msi.restantes > 0);
             if (msiTDC.length === 0) {
                 document.getElementById('listaMSI').innerHTML = `<p class="text-[9px] text-slate-500 italic bg-slate-900/30 p-4 rounded-2xl border border-white/5 text-center">No hay planes a meses activos</p>`;
