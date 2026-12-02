@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>NanoWallet V35.2 - Gráfica Interactiva y Control MSI</title>
+    <title>NanoWallet V35.3 - Gráfica Interactiva, MSI y Compras Corrientes TDC</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -91,6 +91,9 @@
 
         <h3 class="text-[10px] font-bold text-amber-500 uppercase tracking-widest italic">Planes a Meses (MSI)</h3>
         <div id="listaMSI" class="space-y-2"></div>
+
+        <h3 class="text-[10px] font-bold text-blue-400 uppercase tracking-widest pt-2 italic">Compras Corrientes TDC (Un Solo Pago)</h3>
+        <div id="listaCorrientesTDC" class="space-y-2"></div>
 
         <h3 class="text-[10px] font-bold text-slate-500 uppercase tracking-widest pt-4 italic">Tarjetas de Crédito</h3>
         <div id="listaTDC" class="space-y-2"></div>
@@ -376,7 +379,8 @@
                 val: monto, 
                 oId: oId, 
                 txt: document.getElementById('movNombre').value, 
-                t: modoActual 
+                t: modoActual,
+                pagado: false
             };
             
             if(modoActual === 'Transfer') {
@@ -404,13 +408,16 @@
 
         function revertirMov(id) {
             const m = db.movimientos.find(x => x.id == id);
+            if(!m) return;
             const ori = db.cuentas.find(c => c.id == m.oId);
             if(!ori) return;
             if(m.t === 'Transfer') {
                 const des = db.cuentas.find(c => c.id == m.dId);
                 ori.saldo += m.val; if(des) des.saldo -= m.val;
             } else if(m.t === 'Gasto') {
-                if(ori.tipo === 'TDC') ori.saldo -= m.val; else ori.saldo += m.val;
+                if(ori.tipo === 'TDC') {
+                    if(!m.pagado) ori.saldo = Math.max(0, ori.saldo - m.val);
+                } else { ori.saldo += m.val; }
             } else { ori.saldo -= m.val; }
         }
 
@@ -494,6 +501,7 @@
 
             m.msi.restantes = nuevosRestantes;
             m.val = nuevoVal;
+            if (nuevosRestantes === 0) m.pagado = true;
 
             cerrarModal('modalDetalleMSI');
             guardarLocal();
@@ -508,7 +516,7 @@
             }
         }
 
-        function abrirModalAbonoUniversal(id, tipo, movId = null) {
+        function abrirModalAbonoUniversal(id, tipo, movId = null, tipoSub = 'MSI') {
             const item = tipo === 'TDC' ? db.cuentas.find(c => c.id == id) : db.deudas.find(d => d.id == id);
             document.getElementById('pagoIdDestino').value = id;
             document.getElementById('pagoTipoDestino').value = tipo;
@@ -520,8 +528,12 @@
                 capaSub.classList.remove('hidden');
                 document.getElementById('pagoDestinoNombre').innerText = `Abono a: ${item.nombre}`;
                 
-                let subDeudasHtml = `<option value="CORRIENTE" data-monto="${item.saldo}">Saldo General / Revolvente</option>`;
+                let subDeudasHtml = `<option value="CORRIENTE" data-monto="${item.saldo}">Saldo General / Revolvente ($${item.saldo.toFixed(2)})</option>`;
                 
+                db.movimientos.filter(m => m.oId == id && m.t === 'Gasto' && (!m.msi || m.msi.restantes <= 0) && !m.pagado && m.val > 0).forEach(m => {
+                    subDeudasHtml += `<option value="CORR_${m.id}" data-monto="${m.val.toFixed(2)}">Compra: ${m.txt} ($${m.val.toFixed(2)})</option>`;
+                });
+
                 db.movimientos.filter(m => m.oId == id && m.msi && m.msi.restantes > 0).forEach(m => {
                     let cuota = m.val / m.msi.restantes;
                     subDeudasHtml += `<option value="MSI_${m.id}" data-monto="${cuota.toFixed(2)}">MSI: ${m.txt} (${m.msi.restantes}/${m.msi.total} mes)</option>`;
@@ -530,7 +542,7 @@
                 selectSub.innerHTML = subDeudasHtml;
                 
                 if(movId) {
-                    selectSub.value = `MSI_${movId}`;
+                    selectSub.value = `${tipoSub}_${movId}`;
                 } else {
                     selectSub.value = "CORRIENTE";
                 }
@@ -569,14 +581,41 @@
                 const destinoSub = document.getElementById('pagoSubDeudaTDC').value;
 
                 if (destinoSub === 'CORRIENTE') {
-                    tdc.saldo -= monto;
+                    tdc.saldo = Math.max(0, tdc.saldo - monto);
                     conceptoMovimiento = `Pago a Saldo Corriente: ${tdc.nombre}`;
+
+                    let restantePago = monto;
+                    const corrientesPendientes = db.movimientos
+                        .filter(m => m.oId == idD && m.t === 'Gasto' && (!m.msi || m.msi.restantes <= 0) && !m.pagado && m.val > 0)
+                        .sort((a, b) => (a.date || a.id) - (b.date || b.id));
+                    corrientesPendientes.forEach(m => {
+                        if (restantePago <= 0.01) return;
+                        if (restantePago >= m.val - 0.01) {
+                            restantePago -= m.val;
+                            m.pagado = true;
+                        } else {
+                            m.val = parseFloat((m.val - restantePago).toFixed(2));
+                            restantePago = 0;
+                        }
+                    });
+                } else if (destinoSub.startsWith('CORR_')) {
+                    const mId = parseInt(destinoSub.replace('CORR_', ''));
+                    const m = db.movimientos.find(x => x.id == mId);
+                    tdc.saldo = Math.max(0, tdc.saldo - monto);
+                    if (m) {
+                        conceptoMovimiento = `Pago Compra TDC: ${m.txt}`;
+                        if (monto >= m.val - 0.01) {
+                            m.pagado = true;
+                        } else {
+                            m.val = parseFloat((m.val - monto).toFixed(2));
+                        }
+                    }
                 } else if (destinoSub.startsWith('MSI_')) {
                     const mId = parseInt(destinoSub.replace('MSI_', ''));
                     const m = db.movimientos.find(x => x.id == mId);
                     
                     if(m) {
-                        tdc.saldo -= monto; 
+                        tdc.saldo = Math.max(0, tdc.saldo - monto); 
                         const cuotaMensual = m.val / m.msi.restantes;
                         conceptoMovimiento = `Abono MSI: ${m.txt}`;
 
@@ -587,7 +626,7 @@
                         } else {
                             m.val -= monto;
                         }
-                        if(m.val <= 0.01 || m.msi.restantes <= 0) { m.msi.restantes = 0; m.val = 0; }
+                        if(m.val <= 0.01 || m.msi.restantes <= 0) { m.msi.restantes = 0; m.val = 0; m.pagado = true; }
                     }
                 }
             } else {
@@ -766,6 +805,7 @@
             let anioConsultado = hoy.getFullYear();
             let baseCalendar = new Date(anioConsultado, mesConsultado, 1);
             
+            let timestampInicioActual = new Date(hoy.getFullYear(), hoy.getMonth(), 1, 0, 0, 0, 0).getTime();
             let timestampInicioMes = new Date(baseCalendar.getFullYear(), baseCalendar.getMonth(), 1, 0, 0, 0, 0).getTime();
             let timestampFinMes = new Date(baseCalendar.getFullYear(), baseCalendar.getMonth() + 1, 0, 23, 59, 59, 999).getTime();
 
@@ -791,15 +831,20 @@
                 let tdcCorrienteMes = 0;
                 let tdcMSIMes = 0;
 
+                // Compras corrientes sin diferir (no pagadas)
                 let tdcGastosCorrientes = db.movimientos.filter(
-                    m => m.oId == tdc.id && m.t === 'Gasto' && (!m.msi || m.msi.restantes <= 0) && m.val > 0
+                    m => m.oId == tdc.id && m.t === 'Gasto' && (!m.msi || m.msi.restantes <= 0) && !m.pagado && m.val > 0
                 );
 
                 tdcGastosCorrientes.forEach(m => {
                     let tMov = m.date || m.id;
                     let tLimitePago = calcularFechaLimiteDeGasto(tMov, dc, dl);
 
-                    if (tLimitePago >= timestampInicioMes && tLimitePago <= timestampFinMes) {
+                    // Si el límite cayó en este mes, o ya venció (<= inicio mes actual) y seguimos en "Este Mes" (mesesHaciaAdelante === 0)
+                    const correspondeEsteMes = (tLimitePago >= timestampInicioMes && tLimitePago <= timestampFinMes) ||
+                                               (mesesHaciaAdelante === 0 && tLimitePago < timestampInicioActual);
+
+                    if (correspondeEsteMes) {
                         tdcCorrienteMes += m.val;
                         tCorrientes += m.val;
                         detalleConceptos.push({
@@ -811,7 +856,24 @@
                     }
                 });
 
+                // Si la tarjeta tiene saldo corriente inicial sin movimiento registrado, se refleja en "Este Mes"
                 let msiList = db.movimientos.filter(m => m.oId == tdc.id && m.msi && m.msi.restantes > 0 && m.val > 0);
+                let totalMSIPendienteTDC = msiList.reduce((acc, m) => acc + m.val, 0);
+                let totalCorrientesRegistrados = tdcGastosCorrientes.reduce((acc, m) => acc + m.val, 0);
+                let saldoCorrienteSinMov = Math.max(0, (tdc.saldo - totalMSIPendienteTDC) - totalCorrientesRegistrados);
+
+                if (mesesHaciaAdelante === 0 && saldoCorrienteSinMov > 0.01) {
+                    tdcCorrienteMes += saldoCorrienteSinMov;
+                    tCorrientes += saldoCorrienteSinMov;
+                    detalleConceptos.push({
+                        txt: `[${tdc.nombre}] Saldo Corriente Anterior`,
+                        val: saldoCorrienteSinMov,
+                        tipo: 'cuenta',
+                        id: tdc.id
+                    });
+                }
+
+                // Compras a MSI activas en esta TDC
                 msiList.forEach(m => {
                     let tMov = m.date || m.id;
                     const cuota = m.val / m.msi.restantes;
@@ -940,6 +1002,8 @@
                 abrirModalMovimiento(id);
             } else if (tipo === 'deuda') {
                 abrirModalDeuda(id);
+            } else if (tipo === 'cuenta') {
+                abrirModalCuenta(id);
             }
         }
 
@@ -1051,21 +1115,53 @@
                     <button onclick="event.stopPropagation(); abrirModalAbonoUniversal(${d.id}, 'PERSONA')" class="bg-green-600 text-white text-[9px] font-bold px-3 py-2 rounded-lg uppercase">Abonar</button>
                 </div>`).join('');
 
+            // Renderizar compras corrientes con TDC (sin MSI)
+            const tdcIds = new Set(db.cuentas.filter(c => c.tipo === 'TDC').map(c => String(c.id)));
+            const comprasCorrientesTDC = db.movimientos.filter(
+                m => tdcIds.has(String(m.oId)) && m.t === 'Gasto' && (!m.msi || m.msi.restantes <= 0) && !m.pagado && m.val > 0
+            );
+            const nombresMesesCortos = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+            if (comprasCorrientesTDC.length === 0) {
+                document.getElementById('listaCorrientesTDC').innerHTML = `<p class="text-[9px] text-slate-500 italic bg-slate-900/30 p-4 rounded-2xl border border-white/5 text-center">No hay compras corrientes pendientes con tarjeta de crédito</p>`;
+            } else {
+                document.getElementById('listaCorrientesTDC').innerHTML = comprasCorrientesTDC.map(m => {
+                    const tdc = db.cuentas.find(c => String(c.id) === String(m.oId));
+                    const nombreTdc = tdc ? tdc.nombre : 'TDC';
+                    const fMov = new Date(m.date || m.id);
+                    const fLimite = new Date(calcularFechaLimiteDeGasto(m.date || m.id, (tdc && tdc.diaCorte) || 15, (tdc && tdc.diaLimite) || 5));
+                    return `
+                    <div onclick="abrirModalMovimiento(${m.id})" class="bg-slate-900/50 p-4 rounded-2xl border border-blue-500/20 flex justify-between items-center cursor-pointer active:scale-[0.99] transition-transform">
+                        <div>
+                            <p class="text-[9px] font-bold text-white uppercase mb-1">${m.txt} <span class="text-blue-400 italic">• ${nombreTdc}</span></p>
+                            <p class="text-lg text-blue-400 font-black tracking-tighter">$${m.val.toLocaleString('es-MX', {minimumFractionDigits:2})} <span class="text-[8px] font-normal text-slate-500">un pago</span></p>
+                            <p class="text-[7px] text-slate-400 uppercase font-bold mt-0.5">Compra: ${fMov.getDate()} ${nombresMesesCortos[fMov.getMonth()]} • Pagar antes del ${fLimite.getDate()} ${nombresMesesCortos[fLimite.getMonth()]}</p>
+                        </div>
+                        <button onclick="event.stopPropagation(); abrirModalAbonoUniversal(${m.oId}, 'TDC', ${m.id}, 'CORR')" class="bg-blue-600 text-white px-3 py-2 rounded-lg text-[9px] font-bold uppercase italic">Saldar</button>
+                    </div>`;
+                }).join('');
+            }
+
+            // Renderizar compras a MSI
             const msiTDC = db.movimientos.filter(m => m.msi && m.msi.restantes > 0);
-            document.getElementById('listaMSI').innerHTML = msiTDC.map(m => {
-                const cuota = m.val / m.msi.restantes;
-                const mesesPagados = Math.max(0, m.msi.total - m.msi.restantes);
-                const etiquetaPagados = mesesPagados > 0 ? `${mesesPagados} ${mesesPagados === 1 ? 'mes pagado' : 'meses pagados'}` : `0 meses pagados`;
-                return `
-                <div onclick="abrirDetalleMSI(${m.id})" class="bg-slate-900/50 p-4 rounded-2xl border border-amber-500/20 flex justify-between items-center cursor-pointer active:scale-[0.99] transition-transform">
-                    <div>
-                        <p class="text-[9px] font-bold text-white uppercase mb-1">${m.txt} <span class="text-amber-500 italic">(${m.msi.restantes}/${m.msi.total} RESTAN)</span></p>
-                        <p class="text-lg text-amber-500 font-black tracking-tighter">$${cuota.toLocaleString('es-MX', {minimumFractionDigits:2})} <span class="text-[8px] font-normal text-slate-500">al mes</span></p>
-                        <p class="text-[7px] text-green-400 uppercase font-bold mt-0.5">${etiquetaPagados} • Resta: $${m.val.toLocaleString('es-MX', {minimumFractionDigits:2})}</p>
-                    </div>
-                    <button onclick="event.stopPropagation(); abrirModalAbonoUniversal(${m.oId}, 'TDC', ${m.id})" class="bg-amber-600 text-white px-3 py-2 rounded-lg text-[9px] font-bold uppercase italic">Saldar Mes</button>
-                </div>`;
-            }).join('');
+            if (msiTDC.length === 0) {
+                document.getElementById('listaMSI').innerHTML = `<p class="text-[9px] text-slate-500 italic bg-slate-900/30 p-4 rounded-2xl border border-white/5 text-center">No hay planes a meses activos</p>`;
+            } else {
+                document.getElementById('listaMSI').innerHTML = msiTDC.map(m => {
+                    const cuota = m.val / m.msi.restantes;
+                    const mesesPagados = Math.max(0, m.msi.total - m.msi.restantes);
+                    const etiquetaPagados = mesesPagados > 0 ? `${mesesPagados} ${mesesPagados === 1 ? 'mes pagado' : 'meses pagados'}` : `0 meses pagados`;
+                    return `
+                    <div onclick="abrirDetalleMSI(${m.id})" class="bg-slate-900/50 p-4 rounded-2xl border border-amber-500/20 flex justify-between items-center cursor-pointer active:scale-[0.99] transition-transform">
+                        <div>
+                            <p class="text-[9px] font-bold text-white uppercase mb-1">${m.txt} <span class="text-amber-500 italic">(${m.msi.restantes}/${m.msi.total} RESTAN)</span></p>
+                            <p class="text-lg text-amber-500 font-black tracking-tighter">$${cuota.toLocaleString('es-MX', {minimumFractionDigits:2})} <span class="text-[8px] font-normal text-slate-500">al mes</span></p>
+                            <p class="text-[7px] text-green-400 uppercase font-bold mt-0.5">${etiquetaPagados} • Resta: $${m.val.toLocaleString('es-MX', {minimumFractionDigits:2})}</p>
+                        </div>
+                        <button onclick="event.stopPropagation(); abrirModalAbonoUniversal(${m.oId}, 'TDC', ${m.id}, 'MSI')" class="bg-amber-600 text-white px-3 py-2 rounded-lg text-[9px] font-bold uppercase italic">Saldar Mes</button>
+                    </div>`;
+                }).join('');
+            }
 
             let totalMSIActivos = 0;
             db.deudas.forEach(d => { if(d.msi && d.msi.restantes > 0) totalMSIActivos += (d.monto / d.msi.restantes); });
