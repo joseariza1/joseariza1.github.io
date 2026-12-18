@@ -230,55 +230,27 @@
             </section>
 
             <section v-if="vista === 'reportes'">
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-                    
-                    <div class="bg-white p-5 rounded-2xl shadow border-t-4 border-indigo-600 lg:col-span-1">
-                        <h3 class="text-xs font-bold text-gray-400 uppercase mb-3 flex items-center gap-1">
-                            <i class="bi bi-calculator-fill text-indigo-600"></i> Cierre de Caja Mensual
-                        </h3>
-                        <div class="overflow-hidden rounded-xl border border-gray-100">
-                            <table class="w-full text-xs text-left">
-                                <tbody class="divide-y divide-gray-100">
-                                    <tr class="bg-gray-50/50">
-                                        <td class="p-3 font-semibold text-gray-500">Mes en curso</td>
-                                        <td class="p-3 font-bold text-right text-indigo-600 uppercase tracking-wider">{{ mesEnCurso }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="p-3 font-semibold text-gray-500">Ganancias del Mes</td>
-                                        <td class="p-3 font-black text-right text-emerald-600">${{ gananciasDelMes }}</td>
-                                    </tr>
-                                    <tr class="bg-gray-50/50">
-                                        <td class="p-3 font-semibold text-gray-500">Inversión Total Stock</td>
-                                        <td class="p-3 font-black text-right text-red-600">${{ inversionTotalActual }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="p-3 font-semibold text-gray-500">Capital retenido en stock</td>
-                                        <td class="p-3 font-black text-right text-orange-500">${{ capitalRetenidoStock }}</td>
-                                    </tr>
-                                    <tr class="bg-indigo-50/50">
-                                        <td class="p-3 font-bold text-indigo-900">Ganancia Real Neta</td>
-                                        <td class="p-3 font-black text-right text-indigo-700">${{ gananciaRealNeta }}</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+                    <h2 class="text-2xl font-black italic text-gray-800">Reportes y Finanzas</h2>
+                    <button @click="abrirModalCierreMensual"
+                            class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs shadow-md transition flex items-center gap-2">
+                        <i class="bi bi-calculator-fill"></i> Cierre de Caja Mensual
+                    </button>
+                </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:col-span-2">
-                        <div class="bg-white p-5 rounded-2xl shadow border-b-4 border-emerald-500 flex flex-col justify-center">
-                            <h4 class="text-gray-400 text-[10px] font-bold uppercase">Productos en Existencia</h4>
-                            <p class="text-2xl font-black text-emerald-600">{{ totalProductosExistencia }} <span class="text-xs font-normal text-gray-400">uds</span></p>
-                        </div>
-                        <div class="bg-white p-5 rounded-2xl shadow border-b-4 border-orange-400 flex flex-col justify-center">
-                            <h4 class="text-gray-400 text-[10px] font-bold uppercase">Ventas (Total Histórico)</h4>
-                            <p class="text-2xl font-black text-orange-600">${{ totalVentasHistorico }}</p>
-                        </div>
-                        <div class="bg-white p-5 rounded-2xl shadow border-b-4 border-indigo-500 sm:col-span-2 flex flex-col justify-center">
-                            <h4 class="text-gray-400 text-[10px] font-bold uppercase">Ventas Últimos 7 Días</h4>
-                            <p class="text-2xl font-black text-indigo-600">${{ totalSemanal }}</p>
-                        </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-white p-5 rounded-2xl shadow border-b-4 border-emerald-500 flex flex-col justify-center">
+                        <h4 class="text-gray-400 text-[10px] font-bold uppercase">Productos en Existencia</h4>
+                        <p class="text-2xl font-black text-emerald-600">{{ totalProductosExistencia }} <span class="text-xs font-normal text-gray-400">uds</span></p>
                     </div>
-
+                    <div class="bg-white p-5 rounded-2xl shadow border-b-4 border-orange-400 flex flex-col justify-center">
+                        <h4 class="text-gray-400 text-[10px] font-bold uppercase">Ventas (Total Histórico)</h4>
+                        <p class="text-2xl font-black text-orange-600">${{ totalVentasHistorico }}</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow border-b-4 border-indigo-500 flex flex-col justify-center">
+                        <h4 class="text-gray-400 text-[10px] font-bold uppercase">Ventas Últimos 7 Días</h4>
+                        <p class="text-2xl font-black text-indigo-600">${{ totalSemanal }}</p>
+                    </div>
                 </div>
 
                 <div class="bg-white p-6 rounded-2xl shadow-md mb-8">
@@ -325,6 +297,80 @@
                 </div>
             </section>
         </main>
+
+        <!-- MODAL EMERGENTE: CIERRE DE CAJA MENSUAL + HISTÓRICO -->
+        <div v-if="mostrarModalCierreMensual"
+             @click.self="mostrarModalCierreMensual = false"
+             class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-[100]">
+            <div class="bg-white p-6 md:p-8 rounded-3xl w-full max-w-lg shadow-2xl border-t-4 border-indigo-600 max-h-[90vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-black text-indigo-900 flex items-center gap-2">
+                        <i class="bi bi-calculator-fill text-indigo-600"></i> Cierre de Caja Mensual
+                    </h3>
+                    <button @click="mostrarModalCierreMensual = false" class="text-gray-400 hover:text-gray-600 text-xl leading-none">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Selector de Mes -->
+                <div class="mb-4">
+                    <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Seleccionar mes</label>
+                    <select v-model="mesSeleccionadoKey"
+                            class="w-full border border-indigo-200 rounded-xl p-2.5 text-sm font-bold text-indigo-900 bg-indigo-50/40 outline-none focus:ring-2 focus:ring-indigo-400">
+                        <option v-for="m in resumenMensualHistorico" :key="m.key" :value="m.key">
+                            {{ m.label }} {{ m.key === mesActualKey ? '(Actual)' : '' }}
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Detalle del Mes Seleccionado -->
+                <div class="overflow-hidden rounded-2xl border border-gray-100 mb-5">
+                    <table class="w-full text-xs text-left">
+                        <tbody class="divide-y divide-gray-100">
+                            <tr class="bg-gray-50/50">
+                                <td class="p-3.5 font-semibold text-gray-500">Mes consultado</td>
+                                <td class="p-3.5 font-bold text-right text-indigo-600 uppercase tracking-wider">{{ resumenMesSeleccionado.label }}</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3.5 font-semibold text-gray-500">Monto invertido en el mes</td>
+                                <td class="p-3.5 font-black text-right text-rose-600">${{ resumenMesSeleccionado.invertido }}</td>
+                            </tr>
+                            <tr class="bg-gray-50/50">
+                                <td class="p-3.5 font-semibold text-gray-500">Ganancias del mes (Ventas)</td>
+                                <td class="p-3.5 font-black text-right text-emerald-600">${{ resumenMesSeleccionado.ganancias }}</td>
+                            </tr>
+                            <tr class="bg-indigo-50/70">
+                                <td class="p-3.5 font-bold text-indigo-900">Ganancia Real Neta del mes</td>
+                                <td class="p-3.5 font-black text-right text-indigo-700">${{ resumenMesSeleccionado.neta }}</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3.5 font-semibold text-gray-500">Inversión Total Stock Actual</td>
+                                <td class="p-3.5 font-black text-right text-red-600">${{ inversionTotalActual }}</td>
+                            </tr>
+                            <tr class="bg-gray-50/50">
+                                <td class="p-3.5 font-semibold text-gray-500">Capital retenido en stock</td>
+                                <td class="p-3.5 font-black text-right text-orange-500">${{ capitalRetenidoStock }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Gráfica: Histórico de meses disponibles (Ganancias Reales Netas) -->
+                <div v-if="resumenMensualHistorico.length > 0" class="mb-5">
+                    <h4 class="text-[10px] font-bold text-gray-400 uppercase mb-2 flex items-center gap-1">
+                        <i class="bi bi-bar-chart-fill text-indigo-600"></i> Histórico de meses disponibles · Ganancias reales netas
+                    </h4>
+                    <div class="bg-gray-50/70 border border-gray-100 rounded-2xl p-3">
+                        <canvas id="graficaHistoricoNeto" height="170"></canvas>
+                    </div>
+                </div>
+
+                <button @click="mostrarModalCierreMensual = false"
+                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3.5 rounded-xl font-black uppercase text-xs tracking-wider shadow-md transition">
+                    Cerrar
+                </button>
+            </div>
+        </div>
 
         <div v-if="mostrarModalAgenda" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-[100]">
             <div class="bg-white p-8 rounded-3xl w-full max-w-md shadow-2xl">
@@ -413,6 +459,8 @@
 
         createApp({
             data() {
+                const ahora = new Date();
+                const mesActual = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}`;
                 return {
                     vista: 'ventas',
                     busqueda: '',
@@ -420,16 +468,20 @@
                     productos: [], 
                     carrito: [],
                     ventasDia: [],
+                    inversiones: [], // Historial de inversiones mensuales (altas y resurtidos)
                     nuevoProd: { nombre: '', costo: null, piezas: null, precioVenta: null, precioOferta: null },
                     editandoId: null,
                     editandoAgendaId: null,
                     agenda: { cliente: '', fecha: '', lugar: '', productos: [] },
                     mostrarModalAgenda: false,
                     mostrarModalPaquete: false,
+                    mostrarModalCierreMensual: false,
+                    mesSeleccionadoKey: mesActual,
                     paqueteNuevo: { nombre: '', precioVenta: null },
                     paqueteSeleccionadosIds: [],
                     cargando: true,
                     chartInstance: null,
+                    chartHistoricoNeto: null,
                     
                     // Estados reactivos internos del módulo de Google Calendar
                     tokenClient: null,
@@ -437,7 +489,20 @@
                 }
             },
             watch: {
-                vista(nueva) { if (nueva === 'reportes') this.$nextTick(() => this.initChart()); }
+                vista(nueva) { if (nueva === 'reportes') this.$nextTick(() => this.initChart()); },
+                mostrarModalCierreMensual(abierto) {
+                    if (abierto) {
+                        this.$nextTick(() => this.initChartHistoricoNeto());
+                    } else if (this.chartHistoricoNeto) {
+                        this.chartHistoricoNeto.destroy();
+                        this.chartHistoricoNeto = null;
+                    }
+                },
+                resumenMensualHistorico() {
+                    if (this.mostrarModalCierreMensual) {
+                        this.$nextTick(() => this.initChartHistoricoNeto());
+                    }
+                }
             },
             mounted() { 
                 this.cargarDatos(); 
@@ -455,44 +520,87 @@
                 },
                 inversionTotalActual() { return this.productos.filter(p => !p.esPaquete).reduce((acc, p) => acc + ( (p.costo || 0) * (p.piezas || 0) ), 0); },
                 
-                // MÓDULOS DE PROPIEDADES COMPUTADAS NUEVAS / AMPLIADAS
-                mesEnCurso() {
-                    const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-                    return meses[new Date().getMonth()];
-                },
-                ventasMesEnCurso() {
+                mesActualKey() {
                     const ahora = new Date();
-                    const anoActual = ahora.getFullYear();
-                    const mesActual = ahora.getMonth();
-                    return this.ventasDia.filter(v => {
-                        if (v.devuelta) return false;
-                        const fecha = new Date(v.fechaReal);
-                        return fecha.getFullYear() === anoActual && fecha.getMonth() === mesActual;
+                    return `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}`;
+                },
+                resumenMensualHistorico() {
+                    const mesesNombres = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+                    const keys = new Set([this.mesActualKey]);
+
+                    this.ventasDia.forEach(v => {
+                        if (v.fechaReal && !v.devuelta) {
+                            const d = new Date(v.fechaReal);
+                            if (!isNaN(d)) {
+                                keys.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+                            }
+                        }
+                    });
+
+                    (this.inversiones || []).forEach(inv => {
+                        if (inv.fecha) {
+                            const d = new Date(inv.fecha);
+                            if (!isNaN(d)) {
+                                keys.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+                            }
+                        }
+                    });
+
+                    const sortedKeys = Array.from(keys).sort((a, b) => b.localeCompare(a));
+
+                    return sortedKeys.map(key => {
+                        const [yearStr, monthStr] = key.split('-');
+                        const year = parseInt(yearStr, 10);
+                        const monthIndex = parseInt(monthStr, 10) - 1;
+
+                        const ventasMes = this.ventasDia.filter(v => {
+                            if (v.devuelta || !v.fechaReal) return false;
+                            const d = new Date(v.fechaReal);
+                            return d.getFullYear() === year && d.getMonth() === monthIndex;
+                        });
+
+                        const ganancias = ventasMes.reduce((acc, v) => acc + v.total, 0);
+
+                        const neta = ventasMes.reduce((acc, v) => {
+                            const costoVenta = (v.productos || []).reduce((sum, p) => {
+                                if (p.esPaquete) {
+                                    const componentes = p.componentesIds || [];
+                                    const costoComponentes = componentes.reduce((cAcc, id) => {
+                                        const comp = this.productos.find(x => x.id === id);
+                                        return cAcc + (comp ? (comp.costo || 0) : 0);
+                                    }, 0);
+                                    return sum + (costoComponentes * p.cantidad);
+                                }
+                                return sum + ((p.costo || 0) * p.cantidad);
+                            }, 0);
+                            return acc + (v.total - costoVenta);
+                        }, 0);
+
+                        const invertido = (this.inversiones || [])
+                            .filter(inv => {
+                                if (!inv.fecha) return false;
+                                const d = new Date(inv.fecha);
+                                return d.getFullYear() === year && d.getMonth() === monthIndex;
+                            })
+                            .reduce((acc, inv) => acc + (parseFloat(inv.monto) || 0), 0);
+
+                        return {
+                            key,
+                            label: `${mesesNombres[monthIndex]} ${year}`,
+                            invertido,
+                            ganancias,
+                            neta
+                        };
                     });
                 },
-                gananciasDelMes() {
-                    return this.ventasMesEnCurso.reduce((acc, v) => acc + v.total, 0);
+                resumenMesSeleccionado() {
+                    return this.resumenMensualHistorico.find(m => m.key === this.mesSeleccionadoKey)
+                        || this.resumenMensualHistorico[0]
+                        || { key: this.mesActualKey, label: '---', invertido: 0, ganancias: 0, neta: 0 };
                 },
                 capitalRetenidoStock() {
                     return this.productos.filter(p => !p.esPaquete).reduce((acc, p) => acc + ( this.obtenerPrecioActual(p) * (p.piezas || 0) ), 0);
                 },
-                gananciaRealNeta() {
-                    return this.ventasMesEnCurso.reduce((acc, v) => {
-                        const costoVenta = v.productos.reduce((sum, p) => {
-                            if (p.esPaquete) {
-                                const componentes = p.componentesIds || [];
-                                const costoComponentes = componentes.reduce((cAcc, id) => {
-                                    const comp = this.productos.find(x => x.id === id);
-                                    return cAcc + (comp ? (comp.costo || 0) : 0);
-                                }, 0);
-                                return sum + (costoComponentes * p.cantidad);
-                            }
-                            return sum + ((p.costo || 0) * p.cantidad);
-                        }, 0);
-                        return acc + (v.total - costoVenta);
-                    }, 0);
-                },
-                
                 totalProductosExistencia() {
                     return this.productos
                         .filter(p => !p.esPaquete)
@@ -505,6 +613,54 @@
                 }
             },
             methods: {
+                abrirModalCierreMensual() {
+                    this.mesSeleccionadoKey = this.mesActualKey;
+                    this.mostrarModalCierreMensual = true;
+                },
+
+                initChartHistoricoNeto() {
+                    const ctx = document.getElementById('graficaHistoricoNeto');
+                    if (!ctx) return;
+                    if (this.chartHistoricoNeto) this.chartHistoricoNeto.destroy();
+
+                    const cronologico = [...this.resumenMensualHistorico].reverse();
+                    const labels = cronologico.map(m => m.label);
+                    const valoresNetos = cronologico.map(m => m.neta);
+
+                    this.chartHistoricoNeto = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels,
+                            datasets: [{
+                                label: 'Ganancia Real Neta ($)',
+                                data: valoresNetos,
+                                backgroundColor: valoresNetos.map(v => v >= 0 ? 'rgba(79, 70, 229, 0.8)' : 'rgba(239, 68, 68, 0.8)'),
+                                borderColor: valoresNetos.map(v => v >= 0 ? '#4f46e5' : '#ef4444'),
+                                borderWidth: 1,
+                                borderRadius: 8
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: {
+                                        label: (context) => `$${Number(context.parsed.y || 0).toLocaleString('es-MX')}`
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    ticks: {
+                                        callback: (value) => `$${Number(value).toLocaleString('es-MX')}`
+                                    }
+                                }
+                            }
+                        }
+                    });
+                },
+
                 // --- PROCESOS E INTEGRACIÓN DE GOOGLE CALENDAR ---
                 inicializarGoogleAPI() {
                     const checkGapi = setInterval(() => {
@@ -604,10 +760,14 @@
                     }
                 },
 
-                // --- MÉTODOS ORIGINALES SIN MODIFICACIONES ---
+                // --- PERSISTENCIA Y DATOS ---
                 async persistir() {
                     try {
-                        const data = { productos: JSON.parse(JSON.stringify(this.productos)), ventas: JSON.parse(JSON.stringify(this.ventasDia)) };
+                        const data = {
+                            productos: JSON.parse(JSON.stringify(this.productos)),
+                            ventas: JSON.parse(JSON.stringify(this.ventasDia)),
+                            inversiones: JSON.parse(JSON.stringify(this.inversiones))
+                        };
                         await fetch(`${FIREBASE_URL}data.json`, { method: 'PUT', body: JSON.stringify(data) });
                     } catch (e) { console.error(e); }
                 },
@@ -619,6 +779,7 @@
                         if (data) {
                             this.productos = data.productos || [];
                             this.ventasDia = data.ventas || [];
+                            this.inversiones = data.inversiones || [];
                         }
                     } catch (e) { console.error(e); }
                     finally { this.cargando = false; }
@@ -695,7 +856,19 @@
 
                 resurtirProducto(prod) {
                     Swal.fire({ title: 'Resurtir', input: 'number', showCancelButton: true }).then(res => {
-                        if (res.isConfirmed && res.value > 0) { prod.piezas += parseInt(res.value); this.persistir(); }
+                        if (res.isConfirmed && res.value > 0) {
+                            const cantidad = parseInt(res.value);
+                            prod.piezas += cantidad;
+                            if (prod.costo > 0) {
+                                this.inversiones.push({
+                                    id: Date.now(),
+                                    fecha: new Date().toISOString(),
+                                    concepto: `Resurtido: ${prod.nombre}`,
+                                    monto: prod.costo * cantidad
+                                });
+                            }
+                            this.persistir();
+                        }
                     });
                 },
 
@@ -706,7 +879,16 @@
                         this.productos[idx] = { ...this.nuevoProd, id: this.editandoId };
                         this.editandoId = null;
                     } else {
-                        this.productos.push({ ...this.nuevoProd, id: Date.now(), esPaquete: false, precioOferta: null });
+                        const nuevo = { ...this.nuevoProd, id: Date.now(), esPaquete: false, precioOferta: null };
+                        this.productos.push(nuevo);
+                        if (nuevo.costo > 0 && nuevo.piezas > 0) {
+                            this.inversiones.push({
+                                id: Date.now() + 1,
+                                fecha: new Date().toISOString(),
+                                concepto: `Alta: ${nuevo.nombre}`,
+                                monto: nuevo.costo * nuevo.piezas
+                            });
+                        }
                     }
                     this.nuevoProd = { nombre: '', costo: null, piezas: null, precioVenta: null, precioOferta: null };
                     this.persistir();
