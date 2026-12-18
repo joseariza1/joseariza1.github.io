@@ -14,6 +14,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     
     <script async defer src="https://apis.google.com/js/api.js"></script>
@@ -150,11 +152,14 @@
             </section>
 
             <section v-if="vista === 'stock'">
-                <div class="flex justify-between items-center mb-6">
+                <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
                     <h2 class="text-2xl font-black italic">Inventario</h2>
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap gap-2">
                         <button @click="mostrarModalPaquete = true" class="bg-purple-600 text-white px-4 py-2 rounded-xl font-bold text-xs shadow">Crear Pack</button>
                         <button @click="generarVentanaStock" class="bg-indigo-500 text-white px-4 py-2 rounded-xl font-bold text-xs shadow">Ver Nombres</button>
+                        <button @click="generarDocumentoStock" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl font-bold text-xs shadow flex items-center gap-1.5 transition">
+                            <i class="bi bi-file-earmark-pdf-fill"></i> Exportar PDF
+                        </button>
                     </div>
                 </div>
 
@@ -1073,6 +1078,128 @@
                 generarVentanaStock() {
                     const lista = this.productosOrdenados.map(p => `<li class="py-1 border-b text-xs text-left">${p.nombre}</li>`).join('');
                     Swal.fire({ title: 'Inventario', html: `<ul class="max-h-60 overflow-y-auto">${lista}</ul>` });
+                },
+
+                generarDocumentoStock() {
+                    if (this.productos.length === 0) {
+                        return Swal.fire('Sin inventario', 'No hay productos registrados para exportar.', 'info');
+                    }
+
+                    if (!window.jspdf || !window.jspdf.jsPDF) {
+                        return Swal.fire('Error', 'No se pudo cargar la librería para generar PDF. Recarga la página.', 'error');
+                    }
+
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter' });
+
+                    const fechaHoy = new Date();
+                    const fechaTexto = fechaHoy.toLocaleString('es-MX', { hour12: true });
+                    const fechaArchivo = fechaHoy.toISOString().split('T')[0];
+
+                    // Encabezado
+                    doc.setFontSize(18);
+                    doc.setTextColor(67, 56, 202);
+                    doc.text('Capricho — Reporte de Inventario', 40, 42);
+
+                    doc.setFontSize(9);
+                    doc.setTextColor(107, 114, 128);
+                    doc.text(`Generado el: ${fechaTexto}`, 40, 58);
+
+                    // Resumen
+                    doc.autoTable({
+                        startY: 70,
+                        theme: 'grid',
+                        styles: { fontSize: 9, cellPadding: 6, textColor: [31, 41, 55] },
+                        headStyles: { fillColor: [238, 242, 255], textColor: [55, 48, 163], fontStyle: 'bold' },
+                        head: [['Productos registrados', 'Unidades en existencia', 'Inversión total stock', 'Capital retenido']],
+                        body: [[
+                            `${this.productos.length}`,
+                            `${this.totalProductosExistencia} uds`,
+                            `$${this.inversionTotalActual.toFixed(2)}`,
+                            `$${this.capitalRetenidoStock.toFixed(2)}`
+                        ]],
+                        margin: { left: 40, right: 40 }
+                    });
+
+                    // Tabla principal de inventario
+                    const bodyRows = this.productosOrdenados.map((p, idx) => {
+                        const stockReal = this.obtenerStockReal(p);
+                        const costoUnit = parseFloat(p.costo) || 0;
+                        const precioVenta = parseFloat(p.precioVenta) || 0;
+                        const precioOferta = p.precioOferta ? parseFloat(p.precioOferta) : null;
+                        const precioEfectivo = this.obtenerPrecioActual(p);
+                        const inversionProd = p.esPaquete ? 0 : costoUnit * (parseInt(p.piezas) || 0);
+                        const tipo = p.esPaquete ? 'Pack' : 'Producto';
+
+                        let componentesTexto = '—';
+                        if (p.esPaquete && Array.isArray(p.componentesIds)) {
+                            const nombres = p.componentesIds.map(id => {
+                                const comp = this.productos.find(x => x.id === id);
+                                return comp ? comp.nombre : `ID ${id}`;
+                            });
+                            componentesTexto = nombres.length ? nombres.join(', ') : 'Sin componentes';
+                        }
+
+                        return [
+                            idx + 1,
+                            p.nombre || '',
+                            tipo,
+                            stockReal,
+                            `$${costoUnit.toFixed(2)}`,
+                            `$${precioVenta.toFixed(2)}`,
+                            precioOferta !== null ? `$${precioOferta.toFixed(2)}` : '—',
+                            `$${precioEfectivo.toFixed(2)}`,
+                            p.esPaquete ? '—' : `$${inversionProd.toFixed(2)}`,
+                            componentesTexto
+                        ];
+                    });
+
+                    doc.autoTable({
+                        startY: doc.lastAutoTable.finalY + 14,
+                        head: [['#', 'Producto', 'Tipo', 'Stock', 'Costo U.', 'P. Venta', 'Oferta', 'P. Efectivo', 'Inv. Stock', 'Componentes (Packs)']],
+                        body: bodyRows,
+                        theme: 'striped',
+                        styles: { fontSize: 8, cellPadding: 5, valign: 'middle', textColor: [31, 41, 55] },
+                        headStyles: { fillColor: [79, 70, 229], textColor: [255, 255, 255], fontStyle: 'bold' },
+                        alternateRowStyles: { fillColor: [248, 250, 252] },
+                        columnStyles: {
+                            0: { halign: 'center', cellWidth: 26 },
+                            1: { fontStyle: 'bold', cellWidth: 135 },
+                            2: { halign: 'center', cellWidth: 52 },
+                            3: { halign: 'center', cellWidth: 42 },
+                            4: { halign: 'right', cellWidth: 58 },
+                            5: { halign: 'right', cellWidth: 58 },
+                            6: { halign: 'right', cellWidth: 55 },
+                            7: { halign: 'right', cellWidth: 62 },
+                            8: { halign: 'right', cellWidth: 64 },
+                            9: { cellWidth: 'auto' }
+                        },
+                        margin: { left: 40, right: 40, bottom: 36 },
+                        didDrawPage: (data) => {
+                            const pageCount = doc.internal.getNumberOfPages();
+                            doc.setFontSize(8);
+                            doc.setTextColor(156, 163, 175);
+                            doc.text(
+                                `Página ${data.pageNumber} de ${pageCount}`,
+                                doc.internal.pageSize.getWidth() - 40,
+                                doc.internal.pageSize.getHeight() - 18,
+                                { align: 'right' }
+                            );
+                        }
+                    });
+
+                    const nombreArchivo = `Inventario_Capricho_${fechaArchivo}.pdf`;
+                    doc.save(nombreArchivo);
+
+                    Swal.fire({
+                        title: 'PDF generado',
+                        text: `Se descargó ${nombreArchivo}`,
+                        icon: 'success',
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 3000
+                    });
                 },
 
                 initChart() {
