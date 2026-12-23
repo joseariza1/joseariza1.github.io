@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>NanoWallet V35.7 - Fechas de Pago Corregidas</title>
+    <title>NanoWallet V35.5 - Gráfica Interactiva, MSI y Compras Corrientes TDC</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -107,6 +107,7 @@
 
     <button onclick="abrirModalMovimiento()" class="fixed bottom-8 right-6 w-16 h-16 bg-blue-600 text-white rounded-2xl shadow-2xl flex items-center justify-center text-3xl font-bold z-50 active:scale-90">+</button>
 
+    <!-- Modal para Detalle y Meses Pagados de un Plan MSI -->
     <div id="modalDetalleMSI" class="modal">
         <div class="bg-slate-900 w-full max-w-sm p-8 rounded-[2.5rem] border border-slate-800 space-y-5">
             <input type="hidden" id="msiDetalleId">
@@ -154,6 +155,7 @@
         </div>
     </div>
 
+    <!-- Modal para el Desglose de la Gráfica por Mes -->
     <div id="modalDetalleMes" class="modal">
         <div class="bg-slate-900 w-full max-w-md p-6 rounded-[2.5rem] border border-slate-800 space-y-4">
             <div class="flex justify-between items-center">
@@ -319,11 +321,14 @@
             evento.stopPropagation(); 
             const index = db.cuentas.findIndex(c => String(c.id) === String(id));
             if (index === -1) return;
+
             let nuevoIndex = index + direccion;
             if (nuevoIndex < 0 || nuevoIndex >= db.cuentas.length) return;
+
             const temp = db.cuentas[index];
             db.cuentas[index] = db.cuentas[nuevoIndex];
             db.cuentas[nuevoIndex] = temp;
+
             guardarLocal();
         }
 
@@ -426,13 +431,19 @@
             const m = db.movimientos.find(x => String(x.id) === String(movId));
             if (!m || !m.msi) return;
             const tdc = db.cuentas.find(c => String(c.id) === String(m.oId));
+
             if (!m.msi.montoOriginal) {
                 m.msi.montoOriginal = m.msi.restantes > 0 ? (m.val / m.msi.restantes) * m.msi.total : m.val;
             }
-            msiPagadosTemporal = Math.max(0, m.msi.total - m.msi.restantes);
+
+            const totalMeses = m.msi.total;
+            const restantes = m.msi.restantes;
+            msiPagadosTemporal = Math.max(0, totalMeses - restantes);
+
             document.getElementById('msiDetalleId').value = m.id;
             document.getElementById('msiDetalleTitulo').innerText = m.txt || "Plan MSI";
             document.getElementById('msiDetalleTarjeta').innerText = tdc ? `Tarjeta: ${tdc.nombre}` : "Tarjeta de Crédito";
+
             refrescarVistaDetalleMSI(m);
             mostrarModal('modalDetalleMSI');
         }
@@ -442,11 +453,13 @@
             const restantesCalc = Math.max(0, totalMeses - msiPagadosTemporal);
             const cuotaBase = (m.msi.montoOriginal || m.val) / totalMeses;
             const montoRestanteCalc = restantesCalc === 0 ? 0 : (cuotaBase * restantesCalc);
+
             document.getElementById('msiMesesPagadosValor').innerText = msiPagadosTemporal;
             document.getElementById('msiMesesTotalTexto').innerText = ` / ${totalMeses}`;
             document.getElementById('msiDetalleCuota').innerText = `$${cuotaBase.toLocaleString('es-MX', {minimumFractionDigits:2})}`;
             document.getElementById('msiDetalleRestanteMonto').innerText = `$${montoRestanteCalc.toLocaleString('es-MX', {minimumFractionDigits:2})}`;
             document.getElementById('msiDetallePendientes').innerText = `${restantesCalc} ${restantesCalc === 1 ? 'mes' : 'meses'}`;
+
             const estadoTexto = document.getElementById('msiEstadoPagadoTexto');
             if (msiPagadosTemporal === 0) {
                 estadoTexto.innerText = "Aún no has pagado ningún mes de este plan";
@@ -464,8 +477,10 @@
             const mId = document.getElementById('msiDetalleId').value;
             const m = db.movimientos.find(x => String(x.id) === String(mId));
             if (!m || !m.msi) return;
+
             const nuevoValor = msiPagadosTemporal + delta;
             if (nuevoValor < 0 || nuevoValor > m.msi.total) return;
+
             msiPagadosTemporal = nuevoValor;
             refrescarVistaDetalleMSI(m);
         }
@@ -474,19 +489,26 @@
             const mId = document.getElementById('msiDetalleId').value;
             const m = db.movimientos.find(x => String(x.id) === String(mId));
             if (!m || !m.msi) return;
+
             if (!m.msi.montoOriginal) {
                 m.msi.montoOriginal = m.msi.restantes > 0 ? (m.val / m.msi.restantes) * m.msi.total : m.val;
             }
+
             const totalMeses = m.msi.total;
             const nuevosRestantes = Math.max(0, totalMeses - msiPagadosTemporal);
             const cuotaBase = m.msi.montoOriginal / totalMeses;
             const nuevoVal = nuevosRestantes === 0 ? 0 : parseFloat((cuotaBase * nuevosRestantes).toFixed(2));
+
             const diferenciaVal = m.val - nuevoVal;
             const tdc = db.cuentas.find(c => String(c.id) === String(m.oId));
-            if (tdc && diferenciaVal !== 0) tdc.saldo = Math.max(0, tdc.saldo - diferenciaVal);
+            if (tdc && diferenciaVal !== 0) {
+                tdc.saldo = Math.max(0, tdc.saldo - diferenciaVal);
+            }
+
             m.msi.restantes = nuevosRestantes;
             m.val = nuevoVal;
             if (nuevosRestantes === 0) m.pagado = true;
+
             cerrarModal('modalDetalleMSI');
             guardarLocal();
         }
@@ -495,34 +517,48 @@
             const mId = document.getElementById('msiDetalleId').value;
             const m = db.movimientos.find(x => String(x.id) === String(mId));
             cerrarModal('modalDetalleMSI');
-            if (m) abrirModalAbonoUniversal(m.oId, 'TDC', m.id, 'MSI');
+            if (m) {
+                abrirModalAbonoUniversal(m.oId, 'TDC', m.id, 'MSI');
+            }
         }
 
         function abrirModalAbonoUniversal(id, tipo, movId = null, tipoSub = 'MSI') {
             const item = tipo === 'TDC' ? db.cuentas.find(c => String(c.id) === String(id)) : db.deudas.find(d => String(d.id) === String(id));
             document.getElementById('pagoIdDestino').value = id;
             document.getElementById('pagoTipoDestino').value = tipo;
+            
             const capaSub = document.getElementById('capaSelectorSubDeudaTDC');
             const selectSub = document.getElementById('pagoSubDeudaTDC');
+            
             if(tipo === 'TDC') {
                 capaSub.classList.remove('hidden');
                 document.getElementById('pagoDestinoNombre').innerText = `Abono a: ${item.nombre}`;
+                
                 let subDeudasHtml = `<option value="CORRIENTE" data-monto="${item.saldo}">Saldo General / Revolvente ($${item.saldo.toFixed(2)})</option>`;
+                
                 db.movimientos.filter(m => esCompraCorrienteTDC(m, id)).forEach(m => {
                     subDeudasHtml += `<option value="CORR_${m.id}" data-monto="${m.val.toFixed(2)}">Compra: ${m.txt} ($${m.val.toFixed(2)})</option>`;
                 });
+
                 db.movimientos.filter(m => String(m.oId) === String(id) && m.msi && m.msi.restantes > 0).forEach(m => {
                     let cuota = m.val / m.msi.restantes;
                     subDeudasHtml += `<option value="MSI_${m.id}" data-monto="${cuota.toFixed(2)}">MSI: ${m.txt} (${m.msi.restantes}/${m.msi.total} mes)</option>`;
                 });
+                
                 selectSub.innerHTML = subDeudasHtml;
-                selectSub.value = movId ? `${tipoSub}_${movId}` : "CORRIENTE";
+                
+                if(movId) {
+                    selectSub.value = `${tipoSub}_${movId}`;
+                } else {
+                    selectSub.value = "CORRIENTE";
+                }
                 actualizarMontoSugeridoTDC();
             } else {
                 capaSub.classList.add('hidden');
                 document.getElementById('pagoDestinoNombre').innerText = (item.nombre || item.txt || "Cuenta");
                 document.getElementById('pagoMontoInput').value = item.monto;
             }
+            
             document.getElementById('pagoCuentaOrigen').innerHTML = db.cuentas.filter(c => c.tipo !== 'TDC').map(c => `<option value="${c.id}">${c.nombre} ($${c.saldo.toLocaleString()})</option>`).join('');
             mostrarModal('modalPagarUniversal');
         }
@@ -530,7 +566,9 @@
         function actualizarMontoSugeridoTDC() {
             const selectSub = document.getElementById('pagoSubDeudaTDC');
             const opcionSeleccionada = selectSub.options[selectSub.selectedIndex];
-            if(opcionSeleccionada) document.getElementById('pagoMontoInput').value = opcionSeleccionada.getAttribute('data-monto');
+            if(opcionSeleccionada) {
+                document.getElementById('pagoMontoInput').value = opcionSeleccionada.getAttribute('data-monto');
+            }
         }
 
         function procesarPagoUniversal() {
@@ -538,41 +576,62 @@
             const tipoD = document.getElementById('pagoTipoDestino').value;
             const monto = parseFloat(document.getElementById('pagoMontoInput').value);
             const ori = db.cuentas.find(c => String(c.id) === String(document.getElementById('pagoCuentaOrigen').value));
+            
             if(!monto || !ori) return;
             ori.saldo -= monto;
+
             let conceptoMovimiento = `Pago: ${document.getElementById('pagoDestinoNombre').innerText}`;
+
             if(tipoD === 'TDC') {
                 const tdc = db.cuentas.find(c => String(c.id) === String(idD));
                 const destinoSub = document.getElementById('pagoSubDeudaTDC').value;
+
                 if (destinoSub === 'CORRIENTE') {
                     tdc.saldo = Math.max(0, tdc.saldo - monto);
                     conceptoMovimiento = `Pago a Saldo Corriente: ${tdc.nombre}`;
+
                     let restantePago = monto;
-                    const corrientesPendientes = db.movimientos.filter(m => esCompraCorrienteTDC(m, idD)).sort((a, b) => (a.date || a.id) - (b.date || b.id));
+                    const corrientesPendientes = db.movimientos
+                        .filter(m => esCompraCorrienteTDC(m, idD))
+                        .sort((a, b) => (a.date || a.id) - (b.date || b.id));
                     corrientesPendientes.forEach(m => {
                         if (restantePago <= 0.01) return;
-                        if (restantePago >= m.val - 0.01) { restantePago -= m.val; m.pagado = true; }
-                        else { m.val = parseFloat((m.val - restantePago).toFixed(2)); restantePago = 0; }
+                        if (restantePago >= m.val - 0.01) {
+                            restantePago -= m.val;
+                            m.pagado = true;
+                        } else {
+                            m.val = parseFloat((m.val - restantePago).toFixed(2));
+                            restantePago = 0;
+                        }
                     });
                 } else if (destinoSub.startsWith('CORR_')) {
-                    const m = db.movimientos.find(x => String(x.id) === String(destinoSub.replace('CORR_', '')));
+                    const mId = destinoSub.replace('CORR_', '');
+                    const m = db.movimientos.find(x => String(x.id) === String(mId));
                     tdc.saldo = Math.max(0, tdc.saldo - monto);
                     if (m) {
                         conceptoMovimiento = `Pago Compra TDC: ${m.txt}`;
-                        if (monto >= m.val - 0.01) m.pagado = true;
-                        else m.val = parseFloat((m.val - monto).toFixed(2));
+                        if (monto >= m.val - 0.01) {
+                            m.pagado = true;
+                        } else {
+                            m.val = parseFloat((m.val - monto).toFixed(2));
+                        }
                     }
                 } else if (destinoSub.startsWith('MSI_')) {
-                    const m = db.movimientos.find(x => String(x.id) === String(destinoSub.replace('MSI_', '')));
+                    const mId = destinoSub.replace('MSI_', '');
+                    const m = db.movimientos.find(x => String(x.id) === String(mId));
+                    
                     if(m) {
                         tdc.saldo = Math.max(0, tdc.saldo - monto); 
                         const cuotaMensual = m.val / m.msi.restantes;
                         conceptoMovimiento = `Abono MSI: ${m.txt}`;
+
                         if (monto >= (cuotaMensual - 0.01)) {
                             const mesesSaldados = Math.floor(monto / cuotaMensual);
                             m.msi.restantes = Math.max(0, m.msi.restantes - mesesSaldados);
                             m.val = Math.max(0, m.val - monto);
-                        } else m.val -= monto;
+                        } else {
+                            m.val -= monto;
+                        }
                         if(m.val <= 0.01 || m.msi.restantes <= 0) { m.msi.restantes = 0; m.val = 0; m.pagado = true; }
                     }
                 }
@@ -580,11 +639,15 @@
                 const d = db.deudas.find(x => String(x.id) === String(idD));
                 if(d.msi) {
                     const cuota = d.monto / d.msi.restantes;
-                    if(monto >= (cuota - 0.01)) d.msi.restantes = Math.max(0, d.msi.restantes - Math.floor(monto / cuota));
+                    if(monto >= (cuota - 0.01)) {
+                        const meses = Math.floor(monto / cuota);
+                        d.msi.restantes = Math.max(0, d.msi.restantes - meses);
+                    }
                 }
                 d.monto -= monto;
                 if(d.monto <= 0.1) db.deudas = db.deudas.filter(x => String(x.id) !== String(idD));
             }
+            
             db.movimientos.unshift({ id: Date.now(), date: Date.now(), txt: conceptoMovimiento, val: monto, t: 'Gasto', oId: String(ori.id) });
             cerrarModal('modalPagarUniversal'); guardarLocal();
         }
@@ -592,14 +655,17 @@
         function abrirModalMovimiento(id = null) {
             const btnB = document.getElementById('btnBorrarMov');
             const inputFecha = document.getElementById('movFecha');
+            
             if(id) {
                 const m = db.movimientos.find(x => String(x.id) === String(id));
                 if(!m) return;
                 document.getElementById('editMovId').value = m.id;
                 document.getElementById('movNombre').value = m.txt;
                 document.getElementById('movMonto').value = m.val;
+                
                 const dObj = new Date(m.date || m.id);
                 inputFecha.value = `${dObj.getFullYear()}-${String(dObj.getMonth() + 1).padStart(2, '0')}-${String(dObj.getDate()).padStart(2, '0')}`;
+
                 setModo(m.t); document.getElementById('movOrigen').value = m.oId;
                 verificarSiEsTDC();
                 document.getElementById('checkMSI').checked = !!m.msi;
@@ -613,8 +679,10 @@
                 document.getElementById('checkMSI').checked = false;
                 document.getElementById('mesesMSI').value = '';
                 toggleInputMSI();
+                
                 const dObj = new Date();
                 inputFecha.value = `${dObj.getFullYear()}-${String(dObj.getMonth() + 1).padStart(2, '0')}-${String(dObj.getDate()).padStart(2, '0')}`;
+
                 setModo('Gasto'); btnB.classList.add('hidden');
             }
             mostrarModal('modalMov');
@@ -658,12 +726,14 @@
             const l = parseFloat(document.getElementById('limiteCuenta').value) || 0;
             const dc = parseInt(document.getElementById('diaCorte').value) || 0;
             const dl = parseInt(document.getElementById('diaLimite').value) || 0;
+            
             if(!n) return;
             if(id) {
                 const c = db.cuentas.find(x => String(x.id) === String(id));
-                c.nombre = n; c.saldo = s; c.tipo = t; c.limite = l; c.diaCorte = dc; c.diaLimite = dl;
-            } else {
-                db.cuentas.push({ id: Date.now(), nombre: n, saldo: s, tipo: t, limite: l, diaCorte: dc, diaLimite: dl });
+                c.nombre = n; c.saldo = s; c.tipo = t; c.limite = l;
+                c.diaCorte = dc; c.diaLimite = dl;
+            } else { 
+                db.cuentas.push({ id: Date.now(), nombre: n, saldo: s, tipo: t, limite: l, diaCorte: dc, diaLimite: dl }); 
             }
             cerrarModal('modalCuenta'); guardarLocal();
         }
@@ -701,7 +771,8 @@
             if(!n || !m) return;
             let d = { id: id ? parseInt(id) : Date.now(), nombre: n, monto: m };
             if(document.getElementById('deudaCheckMSI').checked) {
-                d.msi = { total: parseInt(document.getElementById('deudaMeses').value) || 1, restantes: parseInt(document.getElementById('deudaMeses').value) || 1 };
+                const meses = parseInt(document.getElementById('deudaMeses').value) || 1;
+                d.msi = { total: meses, restantes: meses };
             }
             if(id) db.deudas = db.deudas.map(x => String(x.id) === String(id) ? d : x); else db.deudas.push(d);
             cerrarModal('modalDeuda'); guardarLocal();
@@ -712,52 +783,39 @@
             cerrarModal('modalDeuda'); guardarLocal();
         }
 
-        function fechaFinMes(year, monthIndex) {
-            return new Date(year, monthIndex + 1, 0).getDate();
-        }
-
-        // Calcula el mes/año de pago exacto de una compra según su día de corte y día límite
         function calcularFechaLimiteDeGasto(timestampMov, diaCorte, diaLimite) {
-            const dc = Math.min(Math.max(parseInt(diaCorte) || 15, 1), 31);
-            const dl = Math.min(Math.max(parseInt(diaLimite) || 5, 1), 31);
-
-            const fechaMov = new Date(timestampMov);
-            const y = fechaMov.getFullYear();
-            const m = fechaMov.getMonth();
-
-            const corteRealDia = Math.min(dc, fechaFinMes(y, m));
-            const limiteCorteEsteMes = new Date(y, m, corteRealDia, 23, 59, 59, 999).getTime();
-
-            // Mes de corte al que pertenece la compra
-            let corteY = y;
-            let corteM = m;
-            if (timestampMov > limiteCorteEsteMes) {
-                const nextCorte = new Date(y, m + 1, 1);
-                corteY = nextCorte.getFullYear();
-                corteM = nextCorte.getMonth();
+            let fechaMov = new Date(timestampMov);
+            let y = fechaMov.getFullYear();
+            let m = fechaMov.getMonth();
+            let limiteCorteEsteMes = new Date(y, m, diaCorte, 23, 59, 59, 999);
+            
+            let mesAsociadoAlCorte = m;
+            if (timestampMov > limiteCorteEsteMes.getTime()) {
+                mesAsociadoAlCorte += 1;
             }
 
-            // Si el día límite es mayor que el día de corte, se paga en el mismo mes de corte;
-            // si es menor o igual (ej. corte 15, límite 5), se paga al mes siguiente.
-            const offsetPago = dl > dc ? 0 : 1;
-            const pagoDateBase = new Date(corteY, corteM + offsetPago, 1);
-            const pagoY = pagoDateBase.getFullYear();
-            const pagoM = pagoDateBase.getMonth();
-            const pagoD = Math.min(dl, fechaFinMes(pagoY, pagoM));
+            let mesDePago = mesAsociadoAlCorte + 1;
+            let anioDePago = y;
+            if (mesDePago > 11) {
+                mesDePago -= 12;
+                anioDePago += 1;
+            }
 
-            return new Date(pagoY, pagoM, pagoD, 23, 59, 59, 999).getTime();
+            if(diaLimite > diaCorte) {
+                mesDePago = mesAsociadoAlCorte;
+            }
+
+            return new Date(anioDePago, mesDePago, diaLimite, 23, 59, 59, 999).getTime();
         }
 
         function calcularObligaciones(mesesHaciaAdelante) {
-            const hoy = new Date();
-            const baseCalendar = new Date(hoy.getFullYear(), hoy.getMonth() + mesesHaciaAdelante, 1);
-            const yMes = baseCalendar.getFullYear();
-            const mMes = baseCalendar.getMonth();
-
-            const timestampInicioActual = new Date(hoy.getFullYear(), hoy.getMonth(), 1, 0, 0, 0, 0).getTime();
-            const timestampInicioMes = new Date(yMes, mMes, 1, 0, 0, 0, 0).getTime();
-            const timestampFinMes = new Date(yMes, mMes + 1, 0, 23, 59, 59, 999).getTime();
-            const nombresMesesCortos = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            let hoy = new Date();
+            let mesConsultado = hoy.getMonth() + mesesHaciaAdelante;
+            let anioConsultado = hoy.getFullYear();
+            let baseCalendar = new Date(anioConsultado, mesConsultado, 1);
+            
+            let timestampInicioMes = new Date(baseCalendar.getFullYear(), baseCalendar.getMonth(), 1, 0, 0, 0, 0).getTime();
+            let timestampFinMes = new Date(baseCalendar.getFullYear(), baseCalendar.getMonth() + 1, 0, 23, 59, 59, 999).getTime();
 
             let tMSI = 0, tCorrientes = 0;
             let desgloseTDC = [];
@@ -766,7 +824,7 @@
             let deudasPersonalesMes = 0;
             db.deudas.forEach(d => {
                 if(d.msi && d.msi.restantes > mesesHaciaAdelante) {
-                    const cuotaP = d.monto / d.msi.restantes;
+                    let cuotaP = (d.monto / d.msi.restantes);
                     deudasPersonalesMes += cuotaP;
                     detalleConceptos.push({ txt: `Deuda: ${d.nombre}`, val: cuotaP, tipo: 'deuda', id: d.id });
                 } else if(!d.msi && mesesHaciaAdelante === 0) {
@@ -776,38 +834,33 @@
             });
 
             db.cuentas.filter(c => c.tipo === 'TDC').forEach(tdc => {
-                const dc = tdc.diaCorte || 15;
-                const dl = tdc.diaLimite || 5;
+                let dc = tdc.diaCorte || 15;
+                let dl = tdc.diaLimite || 5;
                 let tdcCorrienteMes = 0;
                 let tdcMSIMes = 0;
 
-                const tdcGastosCorrientes = db.movimientos.filter(m => esCompraCorrienteTDC(m, tdc.id));
+                // Todas las compras corrientes (no MSI, no pagadas) de esta TDC se incluyen en "Este Mes" (0)
+                let tdcGastosCorrientes = db.movimientos.filter(m => esCompraCorrienteTDC(m, tdc.id));
 
-                tdcGastosCorrientes.forEach(m => {
-                    const val = parseFloat(m.val) || 0;
-                    const tMov = m.date || m.id;
-                    const tLimitePago = calcularFechaLimiteDeGasto(tMov, dc, dl);
-                    const fLimite = new Date(tLimitePago);
-
-                    const caeEnEsteMes = (tLimitePago >= timestampInicioMes && tLimitePago <= timestampFinMes);
-                    const esVencidaPendiente = (mesesHaciaAdelante === 0 && tLimitePago < timestampInicioActual);
-
-                    if (caeEnEsteMes || esVencidaPendiente) {
+                if (mesesHaciaAdelante === 0) {
+                    tdcGastosCorrientes.forEach(m => {
+                        const val = parseFloat(m.val) || 0;
                         tdcCorrienteMes += val;
                         tCorrientes += val;
                         detalleConceptos.push({
-                            txt: `[${tdc.nombre}] ${m.txt} (Límite: ${fLimite.getDate()} ${nombresMesesCortos[fLimite.getMonth()]})`,
+                            txt: `[${tdc.nombre}] ${m.txt} (Corriente)`,
                             val: val,
                             tipo: 'movimiento',
                             id: m.id
                         });
-                    }
-                });
+                    });
+                }
 
-                const msiList = db.movimientos.filter(m => String(m.oId) === String(tdc.id) && m.msi && m.msi.restantes > 0 && m.val > 0);
-                const totalMSIPendienteTDC = msiList.reduce((acc, m) => acc + (parseFloat(m.val) || 0), 0);
-                const totalCorrientesRegistrados = tdcGastosCorrientes.reduce((acc, m) => acc + (parseFloat(m.val) || 0), 0);
-                const saldoCorrienteSinMov = Math.max(0, ((parseFloat(tdc.saldo) || 0) - totalMSIPendienteTDC) - totalCorrientesRegistrados);
+                // Si la TDC tiene saldo corriente adicional no respaldado por movimientos individuales, se suma en "Este Mes"
+                let msiList = db.movimientos.filter(m => String(m.oId) === String(tdc.id) && m.msi && m.msi.restantes > 0 && m.val > 0);
+                let totalMSIPendienteTDC = msiList.reduce((acc, m) => acc + (parseFloat(m.val) || 0), 0);
+                let totalCorrientesRegistrados = tdcGastosCorrientes.reduce((acc, m) => acc + (parseFloat(m.val) || 0), 0);
+                let saldoCorrienteSinMov = Math.max(0, ((parseFloat(tdc.saldo) || 0) - totalMSIPendienteTDC) - totalCorrientesRegistrados);
 
                 if (mesesHaciaAdelante === 0 && saldoCorrienteSinMov > 0.01) {
                     tdcCorrienteMes += saldoCorrienteSinMov;
@@ -820,41 +873,40 @@
                     });
                 }
 
-                // Proyección cronológica de mensualidades MSI a partir de la primera fecha límite
+                // Compras a MSI activas en esta TDC
                 msiList.forEach(m => {
-                    const tMov = m.date || m.id;
+                    let tMov = m.date || m.id;
                     const cuota = m.val / m.msi.restantes;
-                    const primeraFechaLimite = new Date(calcularFechaLimiteDeGasto(tMov, dc, dl));
+                    let primeraFechaLimite = calcularFechaLimiteDeGasto(tMov, dc, dl);
+                    
+                    let cuotasPorAsignar = m.msi.restantes;
+                    for(let i = m.msi.total - 1; i >= 0; i--) {
+                        let fLimiteMensualidad = new Date(primeraFechaLimite);
+                        fLimiteMensualidad.setMonth(fLimiteMensualidad.getMonth() + i);
+                        let tLimiteMensualidad = fLimiteMensualidad.getTime();
 
-                    for (let k = 0; k < m.msi.restantes; k++) {
-                        const fBase = new Date(primeraFechaLimite.getFullYear(), primeraFechaLimite.getMonth() + k, 1);
-                        const fLimiteMensualidad = new Date(
-                            fBase.getFullYear(),
-                            fBase.getMonth(),
-                            Math.min(primeraFechaLimite.getDate(), fechaFinMes(fBase.getFullYear(), fBase.getMonth())),
-                            23, 59, 59, 999
-                        );
-                        const tLimiteMensualidad = fLimiteMensualidad.getTime();
-
-                        const caeEnMes = (tLimiteMensualidad >= timestampInicioMes && tLimiteMensualidad <= timestampFinMes);
-                        const atrasadaEsteMes = (mesesHaciaAdelante === 0 && tLimiteMensualidad < timestampInicioActual);
-
-                        if (caeEnMes || atrasadaEsteMes) {
-                            tdcMSIMes += cuota;
-                            tMSI += cuota;
-                            detalleConceptos.push({
-                                txt: `[${tdc.nombre}] ${m.txt} (MSI ${k + 1}/${m.msi.restantes})`,
-                                val: cuota,
-                                tipo: 'movimiento',
-                                id: m.id
-                            });
+                        if (tLimiteMensualidad >= timestampInicioMes && tLimiteMensualidad <= timestampFinMes) {
+                            if (cuotasPorAsignar > 0) {
+                                tdcMSIMes += cuota;
+                                tMSI += cuota;
+                                detalleConceptos.push({
+                                    txt: `[${tdc.nombre}] ${m.txt} (MSI)`,
+                                    val: cuota,
+                                    tipo: 'movimiento',
+                                    id: m.id
+                                });
+                            }
+                        }
+                        if (tLimiteMensualidad >= timestampInicioMes) {
+                            cuotasPorAsignar--;
                         }
                     }
                 });
 
+                let totalTarjetaMes = tdcCorrienteMes + tdcMSIMes;
                 desgloseTDC.push({
                     nombre: tdc.nombre,
-                    total: tdcCorrienteMes + tdcMSIMes,
+                    total: totalTarjetaMes,
                     corriente: tdcCorrienteMes,
                     msi: tdcMSIMes
                 });
@@ -870,10 +922,14 @@
             const nombresMeses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
             for (let mAdd = 0; mAdd < mesesHaciaAdelante; mAdd++) {
-                const hoy = new Date();
-                const baseCalendar = new Date(hoy.getFullYear(), hoy.getMonth() + mAdd, 1);
-                const obs = calcularObligaciones(mAdd);
-                const totalMes = obs.tMSI + obs.tCorrientes + (mAdd === 0 ? obs.deudasPersonalesMes : 0);
+                let hoy = new Date();
+                let mesConsultado = hoy.getMonth() + mAdd;
+                let anioConsultado = hoy.getFullYear();
+                let baseCalendar = new Date(anioConsultado, mesConsultado, 1);
+                
+                let obs = calcularObligaciones(mAdd);
+                let totalMes = obs.tMSI + obs.tCorrientes + (mAdd === 0 ? obs.deudasPersonalesMes : 0);
+                
                 totales.push(totalMes);
                 etiquetas.push(mAdd === 0 ? 'Este Mes' : nombresMeses[baseCalendar.getMonth()]);
                 detallesPorMes.push(obs.detalleConceptos);
@@ -913,7 +969,11 @@
                             y: { 
                                 display: true, 
                                 grid: { color: 'rgba(255, 255, 255, 0.05)', drawBorder: false },
-                                ticks: { color: '#64748b', font: { family: 'Plus Jakarta Sans', size: 9, weight: 'bold' }, callback: v => '$' + v }
+                                ticks: { 
+                                    color: '#64748b', 
+                                    font: { family: 'Plus Jakarta Sans', size: 9, weight: 'bold' },
+                                    callback: function(value) { return '$' + value; }
+                                }
                             },
                             x: {
                                 grid: { display: false, drawBorder: false },
@@ -923,11 +983,11 @@
                         onClick: (event, elements) => {
                             if (elements.length > 0) {
                                 const index = elements[0].index;
-                                abrirModalDetalleMes(
-                                    chartObligaciones.data.labels[index],
-                                    chartObligaciones.data.detallesPorMes[index],
-                                    chartObligaciones.data.datasets[0].data[index]
-                                );
+                                const etiquetaMes = chartObligaciones.data.labels[index];
+                                const listaDetalle = chartObligaciones.data.detallesPorMes[index];
+                                const totalPeriodo = chartObligaciones.data.datasets[0].data[index];
+                                
+                                abrirModalDetalleMes(etiquetaMes, listaDetalle, totalPeriodo);
                             }
                         },
                         animation: { duration: 500 }
@@ -938,14 +998,19 @@
 
         function seleccionarItemDetalleMes(tipo, id) {
             cerrarModal('modalDetalleMes');
-            if (tipo === 'movimiento') abrirModalMovimiento(id);
-            else if (tipo === 'deuda') abrirModalDeuda(id);
-            else if (tipo === 'cuenta') abrirModalCuenta(id);
+            if (tipo === 'movimiento') {
+                abrirModalMovimiento(id);
+            } else if (tipo === 'deuda') {
+                abrirModalDeuda(id);
+            } else if (tipo === 'cuenta') {
+                abrirModalCuenta(id);
+            }
         }
 
         function abrirModalDetalleMes(tituloMes, listaDetalle, totalPeriodo) {
             document.getElementById('modalMesTitulo').innerText = `Desglose: ${tituloMes}`;
             document.getElementById('modalMesTotal').innerText = `$${totalPeriodo.toLocaleString('es-MX', {minimumFractionDigits:2})}`;
+            
             const contenedor = document.getElementById('modalMesContenidoLista');
             if (!listaDetalle || listaDetalle.length === 0) {
                 contenedor.innerHTML = `<p class="text-[10px] text-slate-500 text-center py-6 italic">No hay compras u obligaciones registradas para este mes.</p>`;
@@ -965,17 +1030,20 @@
 
         function render() {
             const mesesAdd = parseInt(document.getElementById('selectorMesProg').value);
+            
             const cash = db.cuentas.filter(c => c.tipo !== 'TDC').reduce((s, c) => s + c.saldo, 0);
             document.getElementById('grandTotal').innerText = `$${cash.toLocaleString('es-MX', {minimumFractionDigits:2})}`;
             
-            const obs = calcularObligaciones(mesesAdd);
-            const totalExigible = obs.tMSI + obs.tCorrientes + (mesesAdd === 0 ? obs.deudasPersonalesMes : 0);
+            let obs = calcularObligaciones(mesesAdd);
+            let totalExigible = obs.tMSI + obs.tCorrientes + (mesesAdd === 0 ? obs.deudasPersonalesMes : 0);
+            
             document.getElementById('resumenTotalMes').innerText = `$${totalExigible.toLocaleString('es-MX', {minimumFractionDigits:2})}`;
 
             const contenedorDesglose = document.getElementById('desgloseTarjetasMes');
-            contenedorDesglose.innerHTML = obs.desgloseTDC.length === 0
-                ? `<p class="text-[9px] text-slate-500 italic text-center py-2">No hay tarjetas de crédito registradas</p>`
-                : obs.desgloseTDC.map(tdc => `
+            if (obs.desgloseTDC.length === 0) {
+                contenedorDesglose.innerHTML = `<p class="text-[9px] text-slate-500 italic text-center py-2">No hay tarjetas de crédito registradas</p>`;
+            } else {
+                contenedorDesglose.innerHTML = obs.desgloseTDC.map(tdc => `
                     <div class="bg-slate-800/40 p-3.5 rounded-2xl border border-white/5 flex justify-between items-center">
                         <div>
                             <p class="text-[9px] font-black uppercase text-white">${tdc.nombre}</p>
@@ -984,9 +1052,11 @@
                         <p class="text-base font-black text-amber-500">$${tdc.total.toLocaleString('es-MX', {minimumFractionDigits:2})}</p>
                     </div>
                 `).join('');
+            }
 
-            const estatusElement = document.getElementById('estatusCobertura');
-            const diferencia = totalExigible - cash;
+            let estatusElement = document.getElementById('estatusCobertura');
+            let diferencia = totalExigible - cash;
+            
             if (totalExigible === 0) {
                 estatusElement.innerText = 'Sin deudas este mes';
                 estatusElement.className = 'text-[8px] font-bold mt-1 uppercase text-slate-400';
@@ -994,7 +1064,8 @@
                 estatusElement.innerText = `Faltan $${diferencia.toLocaleString('es-MX', {minimumFractionDigits:2})}`;
                 estatusElement.className = 'text-[8px] font-bold mt-1 uppercase text-red-400';
             } else {
-                estatusElement.innerText = `Cubierto (Sobran $${Math.abs(diferencia).toLocaleString('es-MX', {minimumFractionDigits:2})})`;
+                let sobra = Math.abs(diferencia);
+                estatusElement.innerText = `Cubierto (Sobran $${sobra.toLocaleString('es-MX', {minimumFractionDigits:2})})`;
                 estatusElement.className = 'text-[8px] font-bold mt-1 uppercase text-green-400';
             }
 
@@ -1048,9 +1119,10 @@
             const comprasCorrientesTDC = db.movimientos.filter(m => tdcIds.has(String(m.oId)) && esCompraCorrienteTDC(m));
             const nombresMesesCortos = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
-            document.getElementById('listaCorrientesTDC').innerHTML = comprasCorrientesTDC.length === 0
-                ? `<p class="text-[9px] text-slate-500 italic bg-slate-900/30 p-4 rounded-2xl border border-white/5 text-center">No hay compras corrientes pendientes con tarjeta de crédito</p>`
-                : comprasCorrientesTDC.map(m => {
+            if (comprasCorrientesTDC.length === 0) {
+                document.getElementById('listaCorrientesTDC').innerHTML = `<p class="text-[9px] text-slate-500 italic bg-slate-900/30 p-4 rounded-2xl border border-white/5 text-center">No hay compras corrientes pendientes con tarjeta de crédito</p>`;
+            } else {
+                document.getElementById('listaCorrientesTDC').innerHTML = comprasCorrientesTDC.map(m => {
                     const tdc = db.cuentas.find(c => String(c.id) === String(m.oId));
                     const nombreTdc = tdc ? tdc.nombre : 'TDC';
                     const fMov = new Date(m.date || m.id);
@@ -1065,11 +1137,13 @@
                         <button onclick="event.stopPropagation(); abrirModalAbonoUniversal(${m.oId}, 'TDC', ${m.id}, 'CORR')" class="bg-blue-600 text-white px-3 py-2 rounded-lg text-[9px] font-bold uppercase italic">Saldar</button>
                     </div>`;
                 }).join('');
+            }
 
             const msiTDC = db.movimientos.filter(m => m.msi && m.msi.restantes > 0 && m.val > 0);
-            document.getElementById('listaMSI').innerHTML = msiTDC.length === 0
-                ? `<p class="text-[9px] text-slate-500 italic bg-slate-900/30 p-4 rounded-2xl border border-white/5 text-center">No hay planes a meses activos</p>`
-                : msiTDC.map(m => {
+            if (msiTDC.length === 0) {
+                document.getElementById('listaMSI').innerHTML = `<p class="text-[9px] text-slate-500 italic bg-slate-900/30 p-4 rounded-2xl border border-white/5 text-center">No hay planes a meses activos</p>`;
+            } else {
+                document.getElementById('listaMSI').innerHTML = msiTDC.map(m => {
                     const cuota = m.val / m.msi.restantes;
                     const mesesPagados = Math.max(0, m.msi.total - m.msi.restantes);
                     const etiquetaPagados = mesesPagados > 0 ? `${mesesPagados} ${mesesPagados === 1 ? 'mes pagado' : 'meses pagados'}` : `0 meses pagados`;
@@ -1083,6 +1157,7 @@
                         <button onclick="event.stopPropagation(); abrirModalAbonoUniversal(${m.oId}, 'TDC', ${m.id}, 'MSI')" class="bg-amber-600 text-white px-3 py-2 rounded-lg text-[9px] font-bold uppercase italic">Saldar Mes</button>
                     </div>`;
                 }).join('');
+            }
 
             let totalMSIActivos = 0;
             db.deudas.forEach(d => { if(d.msi && d.msi.restantes > 0) totalMSIActivos += (d.monto / d.msi.restantes); });
