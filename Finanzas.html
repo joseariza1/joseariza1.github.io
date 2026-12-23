@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>NanoWallet V35.5 - Gráfica Interactiva, MSI y Compras Corrientes TDC</title>
+    <title>NanoWallet V35.6 - Gráfica Interactiva, MSI y Compras Corrientes TDC</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -257,7 +257,7 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div class="space-y-1">
                         <p class="text-[8px] text-blue-400 font-bold uppercase ml-1">Día de Corte:</p>
-                        <input id="diaCorte" type="number" min="1" max="31" placeholder="Ej. 15" class="w-full bg-slate-800 p-3 rounded-xl border border-slate-700 text-xs text-white">
+                        <input id="diaCorte" type="number" min="1" max="31" placeholder="Ej. 18" class="w-full bg-slate-800 p-3 rounded-xl border border-slate-700 text-xs text-white">
                     </div>
                     <div class="space-y-1">
                         <p class="text-[8px] text-green-400 font-bold uppercase ml-1">Día Límite Pago:</p>
@@ -783,39 +783,58 @@
             cerrarModal('modalDeuda'); guardarLocal();
         }
 
+        function diasEnMes(anio, mesIdx) {
+            return new Date(anio, mesIdx + 1, 0).getDate();
+        }
+
+        function obtenerCicloYFechaLimite(timestampMov, diaCorte, diaLimite) {
+            const fechaMov = new Date(timestampMov);
+            const y = fechaMov.getFullYear();
+            const m = fechaMov.getMonth();
+
+            const dc = Math.min(Math.max(parseInt(diaCorte) || 15, 1), diasEnMes(y, m));
+            const limiteCorteEsteMes = new Date(y, m, dc, 23, 59, 59, 999).getTime();
+
+            let anioCorte = y;
+            let mesCorte = m;
+            if (timestampMov > limiteCorteEsteMes) {
+                mesCorte += 1;
+                if (mesCorte > 11) {
+                    mesCorte = 0;
+                    anioCorte += 1;
+                }
+            }
+
+            const dlRaw = parseInt(diaLimite) || 5;
+            let anioPago = anioCorte;
+            let mesPago = mesCorte;
+
+            if (dlRaw <= (parseInt(diaCorte) || 15)) {
+                mesPago += 1;
+                if (mesPago > 11) {
+                    mesPago = 0;
+                    anioPago += 1;
+                }
+            }
+
+            const dl = Math.min(Math.max(dlRaw, 1), diasEnMes(anioPago, mesPago));
+            const fechaLimiteMs = new Date(anioPago, mesPago, dl, 23, 59, 59, 999).getTime();
+
+            return { anioCorte, mesCorte, anioPago, mesPago, fechaLimiteMs };
+        }
+
         function calcularFechaLimiteDeGasto(timestampMov, diaCorte, diaLimite) {
-            let fechaMov = new Date(timestampMov);
-            let y = fechaMov.getFullYear();
-            let m = fechaMov.getMonth();
-            let limiteCorteEsteMes = new Date(y, m, diaCorte, 23, 59, 59, 999);
-            
-            let mesAsociadoAlCorte = m;
-            if (timestampMov > limiteCorteEsteMes.getTime()) {
-                mesAsociadoAlCorte += 1;
-            }
-
-            let mesDePago = mesAsociadoAlCorte + 1;
-            let anioDePago = y;
-            if (mesDePago > 11) {
-                mesDePago -= 12;
-                anioDePago += 1;
-            }
-
-            if(diaLimite > diaCorte) {
-                mesDePago = mesAsociadoAlCorte;
-            }
-
-            return new Date(anioDePago, mesDePago, diaLimite, 23, 59, 59, 999).getTime();
+            return obtenerCicloYFechaLimite(timestampMov, diaCorte, diaLimite).fechaLimiteMs;
         }
 
         function calcularObligaciones(mesesHaciaAdelante) {
-            let hoy = new Date();
-            let mesConsultado = hoy.getMonth() + mesesHaciaAdelante;
-            let anioConsultado = hoy.getFullYear();
-            let baseCalendar = new Date(anioConsultado, mesConsultado, 1);
-            
-            let timestampInicioMes = new Date(baseCalendar.getFullYear(), baseCalendar.getMonth(), 1, 0, 0, 0, 0).getTime();
-            let timestampFinMes = new Date(baseCalendar.getFullYear(), baseCalendar.getMonth() + 1, 0, 23, 59, 59, 999).getTime();
+            const hoy = new Date();
+            const baseCalendar = new Date(hoy.getFullYear(), hoy.getMonth() + mesesHaciaAdelante, 1);
+            const anioConsultado = baseCalendar.getFullYear();
+            const mesConsultado = baseCalendar.getMonth();
+
+            const timestampInicioMes = new Date(anioConsultado, mesConsultado, 1, 0, 0, 0, 0).getTime();
+            const timestampFinMes = new Date(anioConsultado, mesConsultado + 1, 0, 23, 59, 59, 999).getTime();
 
             let tMSI = 0, tCorrientes = 0;
             let desgloseTDC = [];
@@ -823,28 +842,33 @@
 
             let deudasPersonalesMes = 0;
             db.deudas.forEach(d => {
-                if(d.msi && d.msi.restantes > mesesHaciaAdelante) {
-                    let cuotaP = (d.monto / d.msi.restantes);
+                if (d.msi && d.msi.restantes > mesesHaciaAdelante) {
+                    const cuotaP = (d.monto / d.msi.restantes);
                     deudasPersonalesMes += cuotaP;
                     detalleConceptos.push({ txt: `Deuda: ${d.nombre}`, val: cuotaP, tipo: 'deuda', id: d.id });
-                } else if(!d.msi && mesesHaciaAdelante === 0) {
+                } else if (!d.msi && mesesHaciaAdelante === 0) {
                     deudasPersonalesMes += d.monto;
                     detalleConceptos.push({ txt: `Deuda: ${d.nombre}`, val: d.monto, tipo: 'deuda', id: d.id });
                 }
             });
 
             db.cuentas.filter(c => c.tipo === 'TDC').forEach(tdc => {
-                let dc = tdc.diaCorte || 15;
-                let dl = tdc.diaLimite || 5;
+                const dc = tdc.diaCorte || 15;
+                const dl = tdc.diaLimite || 5;
                 let tdcCorrienteMes = 0;
                 let tdcMSIMes = 0;
 
-                // Todas las compras corrientes (no MSI, no pagadas) de esta TDC se incluyen en "Este Mes" (0)
-                let tdcGastosCorrientes = db.movimientos.filter(m => esCompraCorrienteTDC(m, tdc.id));
+                const tdcGastosCorrientes = db.movimientos.filter(m => esCompraCorrienteTDC(m, tdc.id));
 
-                if (mesesHaciaAdelante === 0) {
-                    tdcGastosCorrientes.forEach(m => {
-                        const val = parseFloat(m.val) || 0;
+                tdcGastosCorrientes.forEach(m => {
+                    const val = parseFloat(m.val) || 0;
+                    const tMov = m.date || m.id;
+                    const ciclo = obtenerCicloYFechaLimite(tMov, dc, dl);
+
+                    const caeEnMesConsultado = (ciclo.anioPago === anioConsultado && ciclo.mesPago === mesConsultado);
+                    const vencidaPendienteEnActual = (mesesHaciaAdelante === 0 && ciclo.fechaLimiteMs < timestampInicioMes);
+
+                    if (caeEnMesConsultado || vencidaPendienteEnActual) {
                         tdcCorrienteMes += val;
                         tCorrientes += val;
                         detalleConceptos.push({
@@ -853,14 +877,13 @@
                             tipo: 'movimiento',
                             id: m.id
                         });
-                    });
-                }
+                    }
+                });
 
-                // Si la TDC tiene saldo corriente adicional no respaldado por movimientos individuales, se suma en "Este Mes"
-                let msiList = db.movimientos.filter(m => String(m.oId) === String(tdc.id) && m.msi && m.msi.restantes > 0 && m.val > 0);
-                let totalMSIPendienteTDC = msiList.reduce((acc, m) => acc + (parseFloat(m.val) || 0), 0);
-                let totalCorrientesRegistrados = tdcGastosCorrientes.reduce((acc, m) => acc + (parseFloat(m.val) || 0), 0);
-                let saldoCorrienteSinMov = Math.max(0, ((parseFloat(tdc.saldo) || 0) - totalMSIPendienteTDC) - totalCorrientesRegistrados);
+                const msiList = db.movimientos.filter(m => String(m.oId) === String(tdc.id) && m.msi && m.msi.restantes > 0 && m.val > 0);
+                const totalMSIPendienteTDC = msiList.reduce((acc, m) => acc + (parseFloat(m.val) || 0), 0);
+                const totalCorrientesRegistrados = tdcGastosCorrientes.reduce((acc, m) => acc + (parseFloat(m.val) || 0), 0);
+                const saldoCorrienteSinMov = Math.max(0, ((parseFloat(tdc.saldo) || 0) - totalMSIPendienteTDC) - totalCorrientesRegistrados);
 
                 if (mesesHaciaAdelante === 0 && saldoCorrienteSinMov > 0.01) {
                     tdcCorrienteMes += saldoCorrienteSinMov;
@@ -873,17 +896,18 @@
                     });
                 }
 
-                // Compras a MSI activas en esta TDC
                 msiList.forEach(m => {
-                    let tMov = m.date || m.id;
+                    const tMov = m.date || m.id;
                     const cuota = m.val / m.msi.restantes;
-                    let primeraFechaLimite = calcularFechaLimiteDeGasto(tMov, dc, dl);
-                    
+                    const cicloInicial = obtenerCicloYFechaLimite(tMov, dc, dl);
+
                     let cuotasPorAsignar = m.msi.restantes;
-                    for(let i = m.msi.total - 1; i >= 0; i--) {
-                        let fLimiteMensualidad = new Date(primeraFechaLimite);
-                        fLimiteMensualidad.setMonth(fLimiteMensualidad.getMonth() + i);
-                        let tLimiteMensualidad = fLimiteMensualidad.getTime();
+                    for (let i = m.msi.total - 1; i >= 0; i--) {
+                        const fCuota = new Date(cicloInicial.anioPago, cicloInicial.mesPago + i, 1);
+                        const yC = fCuota.getFullYear();
+                        const mC = fCuota.getMonth();
+                        const dlDia = Math.min(Math.max(parseInt(dl) || 5, 1), diasEnMes(yC, mC));
+                        const tLimiteMensualidad = new Date(yC, mC, dlDia, 23, 59, 59, 999).getTime();
 
                         if (tLimiteMensualidad >= timestampInicioMes && tLimiteMensualidad <= timestampFinMes) {
                             if (cuotasPorAsignar > 0) {
@@ -903,7 +927,7 @@
                     }
                 });
 
-                let totalTarjetaMes = tdcCorrienteMes + tdcMSIMes;
+                const totalTarjetaMes = tdcCorrienteMes + tdcMSIMes;
                 desgloseTDC.push({
                     nombre: tdc.nombre,
                     total: totalTarjetaMes,
@@ -922,13 +946,11 @@
             const nombresMeses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
             for (let mAdd = 0; mAdd < mesesHaciaAdelante; mAdd++) {
-                let hoy = new Date();
-                let mesConsultado = hoy.getMonth() + mAdd;
-                let anioConsultado = hoy.getFullYear();
-                let baseCalendar = new Date(anioConsultado, mesConsultado, 1);
+                const hoy = new Date();
+                const baseCalendar = new Date(hoy.getFullYear(), hoy.getMonth() + mAdd, 1);
                 
-                let obs = calcularObligaciones(mAdd);
-                let totalMes = obs.tMSI + obs.tCorrientes + (mAdd === 0 ? obs.deudasPersonalesMes : 0);
+                const obs = calcularObligaciones(mAdd);
+                const totalMes = obs.tMSI + obs.tCorrientes + (mAdd === 0 ? obs.deudasPersonalesMes : 0);
                 
                 totales.push(totalMes);
                 etiquetas.push(mAdd === 0 ? 'Este Mes' : nombresMeses[baseCalendar.getMonth()]);
@@ -944,14 +966,13 @@
             if (chartObligaciones) {
                 chartObligaciones.data.labels = proyeccion.etiquetas;
                 chartObligaciones.data.datasets[0].data = proyeccion.totales;
-                chartObligaciones.data.detallesPorMes = proyeccion.detallesPorMes;
+                chartObligaciones.config._detallesPorMes = proyeccion.detallesPorMes;
                 chartObligaciones.update();
             } else {
                 chartObligaciones = new Chart(ctx, {
                     type: 'bar',
                     data: {
                         labels: proyeccion.etiquetas,
-                        detallesPorMes: proyeccion.detallesPorMes,
                         datasets: [{
                             label: 'A pagar ($)',
                             data: proyeccion.totales,
@@ -984,7 +1005,8 @@
                             if (elements.length > 0) {
                                 const index = elements[0].index;
                                 const etiquetaMes = chartObligaciones.data.labels[index];
-                                const listaDetalle = chartObligaciones.data.detallesPorMes[index];
+                                const detalles = chartObligaciones.config._detallesPorMes || [];
+                                const listaDetalle = detalles[index] || [];
                                 const totalPeriodo = chartObligaciones.data.datasets[0].data[index];
                                 
                                 abrirModalDetalleMes(etiquetaMes, listaDetalle, totalPeriodo);
@@ -993,6 +1015,7 @@
                         animation: { duration: 500 }
                     }
                 });
+                chartObligaciones.config._detallesPorMes = proyeccion.detallesPorMes;
             }
         }
 
@@ -1034,8 +1057,8 @@
             const cash = db.cuentas.filter(c => c.tipo !== 'TDC').reduce((s, c) => s + c.saldo, 0);
             document.getElementById('grandTotal').innerText = `$${cash.toLocaleString('es-MX', {minimumFractionDigits:2})}`;
             
-            let obs = calcularObligaciones(mesesAdd);
-            let totalExigible = obs.tMSI + obs.tCorrientes + (mesesAdd === 0 ? obs.deudasPersonalesMes : 0);
+            const obs = calcularObligaciones(mesesAdd);
+            const totalExigible = obs.tMSI + obs.tCorrientes + (mesesAdd === 0 ? obs.deudasPersonalesMes : 0);
             
             document.getElementById('resumenTotalMes').innerText = `$${totalExigible.toLocaleString('es-MX', {minimumFractionDigits:2})}`;
 
@@ -1054,8 +1077,8 @@
                 `).join('');
             }
 
-            let estatusElement = document.getElementById('estatusCobertura');
-            let diferencia = totalExigible - cash;
+            const estatusElement = document.getElementById('estatusCobertura');
+            const diferencia = totalExigible - cash;
             
             if (totalExigible === 0) {
                 estatusElement.innerText = 'Sin deudas este mes';
@@ -1064,7 +1087,7 @@
                 estatusElement.innerText = `Faltan $${diferencia.toLocaleString('es-MX', {minimumFractionDigits:2})}`;
                 estatusElement.className = 'text-[8px] font-bold mt-1 uppercase text-red-400';
             } else {
-                let sobra = Math.abs(diferencia);
+                const sobra = Math.abs(diferencia);
                 estatusElement.innerText = `Cubierto (Sobran $${sobra.toLocaleString('es-MX', {minimumFractionDigits:2})})`;
                 estatusElement.className = 'text-[8px] font-bold mt-1 uppercase text-green-400';
             }
