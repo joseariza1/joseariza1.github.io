@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>NanoWallet V35.5 - Gráfica Interactiva, MSI y Compras Corrientes TDC</title>
+    <title>NanoWallet V35.6 - Proyección por Fecha Límite de Pago</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -814,8 +814,10 @@
             let anioConsultado = hoy.getFullYear();
             let baseCalendar = new Date(anioConsultado, mesConsultado, 1);
             
+            let timestampInicioActual = new Date(hoy.getFullYear(), hoy.getMonth(), 1, 0, 0, 0, 0).getTime();
             let timestampInicioMes = new Date(baseCalendar.getFullYear(), baseCalendar.getMonth(), 1, 0, 0, 0, 0).getTime();
             let timestampFinMes = new Date(baseCalendar.getFullYear(), baseCalendar.getMonth() + 1, 0, 23, 59, 59, 999).getTime();
+            const nombresMesesCortos = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
             let tMSI = 0, tCorrientes = 0;
             let desgloseTDC = [];
@@ -839,24 +841,31 @@
                 let tdcCorrienteMes = 0;
                 let tdcMSIMes = 0;
 
-                // Todas las compras corrientes (no MSI, no pagadas) de esta TDC se incluyen en "Este Mes" (0)
+                // Asignar cada compra corriente TDC al mes de su fecha límite de pago
                 let tdcGastosCorrientes = db.movimientos.filter(m => esCompraCorrienteTDC(m, tdc.id));
 
-                if (mesesHaciaAdelante === 0) {
-                    tdcGastosCorrientes.forEach(m => {
-                        const val = parseFloat(m.val) || 0;
+                tdcGastosCorrientes.forEach(m => {
+                    const val = parseFloat(m.val) || 0;
+                    const tMov = m.date || m.id;
+                    const tLimitePago = calcularFechaLimiteDeGasto(tMov, dc, dl);
+                    const fLimite = new Date(tLimitePago);
+
+                    const caeEnEsteMes = (tLimitePago >= timestampInicioMes && tLimitePago <= timestampFinMes);
+                    const esVencidaPendiente = (mesesHaciaAdelante === 0 && tLimitePago < timestampInicioActual);
+
+                    if (caeEnEsteMes || esVencidaPendiente) {
                         tdcCorrienteMes += val;
                         tCorrientes += val;
                         detalleConceptos.push({
-                            txt: `[${tdc.nombre}] ${m.txt} (Corriente)`,
+                            txt: `[${tdc.nombre}] ${m.txt} (Límite: ${fLimite.getDate()} ${nombresMesesCortos[fLimite.getMonth()]})`,
                             val: val,
                             tipo: 'movimiento',
                             id: m.id
                         });
-                    });
-                }
+                    }
+                });
 
-                // Si la TDC tiene saldo corriente adicional no respaldado por movimientos individuales, se suma en "Este Mes"
+                // Saldo corriente adicional en la tarjeta no respaldado por movimientos individuales (se asigna a "Este Mes")
                 let msiList = db.movimientos.filter(m => String(m.oId) === String(tdc.id) && m.msi && m.msi.restantes > 0 && m.val > 0);
                 let totalMSIPendienteTDC = msiList.reduce((acc, m) => acc + (parseFloat(m.val) || 0), 0);
                 let totalCorrientesRegistrados = tdcGastosCorrientes.reduce((acc, m) => acc + (parseFloat(m.val) || 0), 0);
