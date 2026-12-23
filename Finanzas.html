@@ -783,84 +783,103 @@
             cerrarModal('modalDeuda'); guardarLocal();
         }
 
+        function fechaFinMes(year, monthIndex) {
+            return new Date(year, monthIndex + 1, 0).getDate();
+        }
+
         function calcularFechaLimiteDeGasto(timestampMov, diaCorte, diaLimite) {
-            let fechaMov = new Date(timestampMov);
-            let y = fechaMov.getFullYear();
-            let m = fechaMov.getMonth();
-            let limiteCorteEsteMes = new Date(y, m, diaCorte, 23, 59, 59, 999);
-            
-            let mesAsociadoAlCorte = m;
-            if (timestampMov > limiteCorteEsteMes.getTime()) {
-                mesAsociadoAlCorte += 1;
+            const dc = Math.min(Math.max(parseInt(diaCorte) || 15, 1), 31);
+            const dl = Math.min(Math.max(parseInt(diaLimite) || 5, 1), 31);
+
+            const fechaMov = new Date(timestampMov);
+            const y = fechaMov.getFullYear();
+            const m = fechaMov.getMonth();
+
+            const corteRealDia = Math.min(dc, fechaFinMes(y, m));
+            const limiteCorteEsteMes = new Date(y, m, corteRealDia, 23, 59, 59, 999).getTime();
+
+            // Si la compra es después del corte (ej. 22 dic con corte 18), entra al corte del mes siguiente (ene)
+            let corteY = y;
+            let corteM = m;
+            if (timestampMov > limiteCorteEsteMes) {
+                const nextCorte = new Date(y, m + 1, 1);
+                corteY = nextCorte.getFullYear();
+                corteM = nextCorte.getMonth();
             }
 
-            let mesDePago = mesAsociadoAlCorte + 1;
-            let anioDePago = y;
-            if (mesDePago > 11) {
-                mesDePago -= 12;
-                anioDePago += 1;
-            }
+            // Si el día límite es mayor al día de corte, se paga en el mismo mes de corte;
+            // si es menor o igual (ej. corte 18, límite 8), se paga al mes siguiente.
+            const offsetPago = dl > dc ? 0 : 1;
+            const pagoDateBase = new Date(corteY, corteM + offsetPago, 1);
+            const pagoY = pagoDateBase.getFullYear();
+            const pagoM = pagoDateBase.getMonth();
+            const pagoD = Math.min(dl, fechaFinMes(pagoY, pagoM));
 
-            if(diaLimite > diaCorte) {
-                mesDePago = mesAsociadoAlCorte;
-            }
-
-            return new Date(anioDePago, mesDePago, diaLimite, 23, 59, 59, 999).getTime();
+            return new Date(pagoY, pagoM, pagoD, 23, 59, 59, 999).getTime();
         }
 
         function calcularObligaciones(mesesHaciaAdelante) {
-            let hoy = new Date();
-            let mesConsultado = hoy.getMonth() + mesesHaciaAdelante;
-            let anioConsultado = hoy.getFullYear();
-            let baseCalendar = new Date(anioConsultado, mesConsultado, 1);
-            
-            let timestampInicioMes = new Date(baseCalendar.getFullYear(), baseCalendar.getMonth(), 1, 0, 0, 0, 0).getTime();
-            let timestampFinMes = new Date(baseCalendar.getFullYear(), baseCalendar.getMonth() + 1, 0, 23, 59, 59, 999).getTime();
+            const hoy = new Date();
+            const baseCalendar = new Date(hoy.getFullYear(), hoy.getMonth() + mesesHaciaAdelante, 1);
+            const yMes = baseCalendar.getFullYear();
+            const mMes = baseCalendar.getMonth();
+
+            const timestampInicioActual = new Date(hoy.getFullYear(), hoy.getMonth(), 1, 0, 0, 0, 0).getTime();
+            const timestampInicioMes = new Date(yMes, mMes, 1, 0, 0, 0, 0).getTime();
+            const timestampFinMes = new Date(yMes, mMes + 1, 0, 23, 59, 59, 999).getTime();
+            const nombresMesesCortos = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
             let tMSI = 0, tCorrientes = 0;
             let desgloseTDC = [];
-            let detalleConceptos = []; 
+            let detalleConceptos = [];
 
             let deudasPersonalesMes = 0;
             db.deudas.forEach(d => {
-                if(d.msi && d.msi.restantes > mesesHaciaAdelante) {
-                    let cuotaP = (d.monto / d.msi.restantes);
+                if (d.msi && d.msi.restantes > mesesHaciaAdelante) {
+                    const cuotaP = d.monto / d.msi.restantes;
                     deudasPersonalesMes += cuotaP;
                     detalleConceptos.push({ txt: `Deuda: ${d.nombre}`, val: cuotaP, tipo: 'deuda', id: d.id });
-                } else if(!d.msi && mesesHaciaAdelante === 0) {
+                } else if (!d.msi && mesesHaciaAdelante === 0) {
                     deudasPersonalesMes += d.monto;
                     detalleConceptos.push({ txt: `Deuda: ${d.nombre}`, val: d.monto, tipo: 'deuda', id: d.id });
                 }
             });
 
             db.cuentas.filter(c => c.tipo === 'TDC').forEach(tdc => {
-                let dc = tdc.diaCorte || 15;
-                let dl = tdc.diaLimite || 5;
+                const dc = tdc.diaCorte || 15;
+                const dl = tdc.diaLimite || 5;
                 let tdcCorrienteMes = 0;
                 let tdcMSIMes = 0;
 
-                // Todas las compras corrientes (no MSI, no pagadas) de esta TDC se incluyen en "Este Mes" (0)
-                let tdcGastosCorrientes = db.movimientos.filter(m => esCompraCorrienteTDC(m, tdc.id));
+                const tdcGastosCorrientes = db.movimientos.filter(m => esCompraCorrienteTDC(m, tdc.id));
 
-                if (mesesHaciaAdelante === 0) {
-                    tdcGastosCorrientes.forEach(m => {
-                        const val = parseFloat(m.val) || 0;
+                // Asigna cada compra corriente al mes de su fecha límite de pago
+                tdcGastosCorrientes.forEach(m => {
+                    const val = parseFloat(m.val) || 0;
+                    const tMov = m.date || m.id;
+                    const tLimitePago = calcularFechaLimiteDeGasto(tMov, dc, dl);
+                    const fLimite = new Date(tLimitePago);
+
+                    const caeEnEsteMes = (tLimitePago >= timestampInicioMes && tLimitePago <= timestampFinMes);
+                    const esVencidaPendiente = (mesesHaciaAdelante === 0 && tLimitePago < timestampInicioActual);
+
+                    if (caeEnEsteMes || esVencidaPendiente) {
                         tdcCorrienteMes += val;
                         tCorrientes += val;
                         detalleConceptos.push({
-                            txt: `[${tdc.nombre}] ${m.txt} (Corriente)`,
+                            txt: `[${tdc.nombre}] ${m.txt} (Límite: ${fLimite.getDate()} ${nombresMesesCortos[fLimite.getMonth()]})`,
                             val: val,
                             tipo: 'movimiento',
                             id: m.id
                         });
-                    });
-                }
+                    }
+                });
 
                 // Si la TDC tiene saldo corriente adicional no respaldado por movimientos individuales, se suma en "Este Mes"
-                let msiList = db.movimientos.filter(m => String(m.oId) === String(tdc.id) && m.msi && m.msi.restantes > 0 && m.val > 0);
-                let totalMSIPendienteTDC = msiList.reduce((acc, m) => acc + (parseFloat(m.val) || 0), 0);
-                let totalCorrientesRegistrados = tdcGastosCorrientes.reduce((acc, m) => acc + (parseFloat(m.val) || 0), 0);
-                let saldoCorrienteSinMov = Math.max(0, ((parseFloat(tdc.saldo) || 0) - totalMSIPendienteTDC) - totalCorrientesRegistrados);
+                const msiList = db.movimientos.filter(m => String(m.oId) === String(tdc.id) && m.msi && m.msi.restantes > 0 && m.val > 0);
+                const totalMSIPendienteTDC = msiList.reduce((acc, m) => acc + (parseFloat(m.val) || 0), 0);
+                const totalCorrientesRegistrados = tdcGastosCorrientes.reduce((acc, m) => acc + (parseFloat(m.val) || 0), 0);
+                const saldoCorrienteSinMov = Math.max(0, ((parseFloat(tdc.saldo) || 0) - totalMSIPendienteTDC) - totalCorrientesRegistrados);
 
                 if (mesesHaciaAdelante === 0 && saldoCorrienteSinMov > 0.01) {
                     tdcCorrienteMes += saldoCorrienteSinMov;
@@ -873,40 +892,41 @@
                     });
                 }
 
-                // Compras a MSI activas en esta TDC
+                // Proyección cronológica de mensualidades MSI a partir de la primera fecha límite
                 msiList.forEach(m => {
-                    let tMov = m.date || m.id;
+                    const tMov = m.date || m.id;
                     const cuota = m.val / m.msi.restantes;
-                    let primeraFechaLimite = calcularFechaLimiteDeGasto(tMov, dc, dl);
-                    
-                    let cuotasPorAsignar = m.msi.restantes;
-                    for(let i = m.msi.total - 1; i >= 0; i--) {
-                        let fLimiteMensualidad = new Date(primeraFechaLimite);
-                        fLimiteMensualidad.setMonth(fLimiteMensualidad.getMonth() + i);
-                        let tLimiteMensualidad = fLimiteMensualidad.getTime();
+                    const primeraFechaLimite = new Date(calcularFechaLimiteDeGasto(tMov, dc, dl));
 
-                        if (tLimiteMensualidad >= timestampInicioMes && tLimiteMensualidad <= timestampFinMes) {
-                            if (cuotasPorAsignar > 0) {
-                                tdcMSIMes += cuota;
-                                tMSI += cuota;
-                                detalleConceptos.push({
-                                    txt: `[${tdc.nombre}] ${m.txt} (MSI)`,
-                                    val: cuota,
-                                    tipo: 'movimiento',
-                                    id: m.id
-                                });
-                            }
-                        }
-                        if (tLimiteMensualidad >= timestampInicioMes) {
-                            cuotasPorAsignar--;
+                    for (let k = 0; k < m.msi.restantes; k++) {
+                        const fBase = new Date(primeraFechaLimite.getFullYear(), primeraFechaLimite.getMonth() + k, 1);
+                        const fLimiteMensualidad = new Date(
+                            fBase.getFullYear(),
+                            fBase.getMonth(),
+                            Math.min(primeraFechaLimite.getDate(), fechaFinMes(fBase.getFullYear(), fBase.getMonth())),
+                            23, 59, 59, 999
+                        );
+                        const tLimiteMensualidad = fLimiteMensualidad.getTime();
+
+                        const caeEnMes = (tLimiteMensualidad >= timestampInicioMes && tLimiteMensualidad <= timestampFinMes);
+                        const atrasadaEsteMes = (mesesHaciaAdelante === 0 && tLimiteMensualidad < timestampInicioActual);
+
+                        if (caeEnMes || atrasadaEsteMes) {
+                            tdcMSIMes += cuota;
+                            tMSI += cuota;
+                            detalleConceptos.push({
+                                txt: `[${tdc.nombre}] ${m.txt} (MSI ${k + 1}/${m.msi.restantes})`,
+                                val: cuota,
+                                tipo: 'movimiento',
+                                id: m.id
+                            });
                         }
                     }
                 });
 
-                let totalTarjetaMes = tdcCorrienteMes + tdcMSIMes;
                 desgloseTDC.push({
                     nombre: tdc.nombre,
-                    total: totalTarjetaMes,
+                    total: tdcCorrienteMes + tdcMSIMes,
                     corriente: tdcCorrienteMes,
                     msi: tdcMSIMes
                 });
@@ -922,14 +942,10 @@
             const nombresMeses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
             for (let mAdd = 0; mAdd < mesesHaciaAdelante; mAdd++) {
-                let hoy = new Date();
-                let mesConsultado = hoy.getMonth() + mAdd;
-                let anioConsultado = hoy.getFullYear();
-                let baseCalendar = new Date(anioConsultado, mesConsultado, 1);
-                
-                let obs = calcularObligaciones(mAdd);
-                let totalMes = obs.tMSI + obs.tCorrientes + (mAdd === 0 ? obs.deudasPersonalesMes : 0);
-                
+                const hoy = new Date();
+                const baseCalendar = new Date(hoy.getFullYear(), hoy.getMonth() + mAdd, 1);
+                const obs = calcularObligaciones(mAdd);
+                const totalMes = obs.tMSI + obs.tCorrientes + (mAdd === 0 ? obs.deudasPersonalesMes : 0);
                 totales.push(totalMes);
                 etiquetas.push(mAdd === 0 ? 'Este Mes' : nombresMeses[baseCalendar.getMonth()]);
                 detallesPorMes.push(obs.detalleConceptos);
