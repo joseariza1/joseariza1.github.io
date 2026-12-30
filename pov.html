@@ -14,6 +14,7 @@
       --success-hover: #15803d;
       --danger: #dc2626;
       --danger-hover: #b91c1c;
+      --warn: #d97706;
       --text: #111827;
       --muted: #6b7280;
       --border: #e5e7eb;
@@ -102,13 +103,8 @@
       transition: transform 0.15s ease, background 0.15s ease;
     }
 
-    .top-cart-btn:hover {
-      background: var(--primary-hover);
-    }
-
-    .top-cart-btn.pulse {
-      animation: cartPulse 0.3s ease;
-    }
+    .top-cart-btn:hover { background: var(--primary-hover); }
+    .top-cart-btn.pulse { animation: cartPulse 0.3s ease; }
 
     @keyframes cartPulse {
       0% { transform: scale(1); }
@@ -174,14 +170,8 @@
       color: var(--primary);
     }
 
-    .bottom-nav-btn.ticket-btn.pulse {
-      animation: cartPulse 0.3s ease;
-    }
-
-    .bottom-ticket-meta {
-      font-size: 0.72rem;
-      font-weight: 800;
-    }
+    .bottom-nav-btn.ticket-btn.pulse { animation: cartPulse 0.3s ease; }
+    .bottom-ticket-meta { font-size: 0.72rem; font-weight: 800; }
 
     /* Vistas */
     .view {
@@ -193,9 +183,7 @@
       margin: 0 auto;
     }
 
-    .view.active {
-      display: block;
-    }
+    .view.active { display: block; }
 
     /* Layout Punto de Venta */
     .pos-layout {
@@ -222,9 +210,7 @@
       box-shadow: var(--shadow);
     }
 
-    .controls-bar input:focus {
-      border-color: var(--primary);
-    }
+    .controls-bar input:focus { border-color: var(--primary); }
 
     .scan-btn {
       padding: 0 14px;
@@ -243,15 +229,9 @@
       box-shadow: var(--shadow);
     }
 
-    .scan-btn:hover {
-      background: #1f2937;
-    }
+    .scan-btn:hover { background: #1f2937; }
+    .scan-btn.active-scan { background: var(--danger); }
 
-    .scan-btn.active-scan {
-      background: var(--danger);
-    }
-
-    /* Columna derecha en PC y Tablet: Escáner arriba del ticket */
     .right-column {
       position: sticky;
       top: 72px;
@@ -261,7 +241,6 @@
       max-height: calc(100vh - 90px);
     }
 
-    /* Ventana de escáner para Tablet y PC (arriba del ticket) */
     .above-ticket-scanner {
       display: none;
       background: var(--surface);
@@ -271,9 +250,7 @@
       box-shadow: var(--shadow);
     }
 
-    .above-ticket-scanner.open {
-      display: block;
-    }
+    .above-ticket-scanner.open { display: block; }
 
     .above-ticket-top {
       display: flex;
@@ -283,12 +260,8 @@
       margin-bottom: 8px;
     }
 
-    .above-ticket-title {
-      font-weight: 800;
-      font-size: 0.92rem;
-    }
+    .above-ticket-title { font-weight: 800; font-size: 0.92rem; }
 
-    /* Cuadrícula de Productos */
     .products-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
@@ -310,18 +283,9 @@
       user-select: none;
     }
 
-    .product-card:active {
-      transform: scale(0.97);
-    }
-
-    .product-card:hover {
-      border-color: var(--primary);
-    }
-
-    .product-card.out-of-stock {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
+    .product-card:active { transform: scale(0.97); }
+    .product-card:hover { border-color: var(--primary); }
+    .product-card.out-of-stock { opacity: 0.55; cursor: not-allowed; }
 
     .product-visual {
       height: 88px;
@@ -334,18 +298,8 @@
       overflow: hidden;
     }
 
-    .product-visual img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .product-name {
-      font-weight: 700;
-      font-size: 0.94rem;
-      line-height: 1.25;
-      min-height: 2.4em;
-    }
+    .product-visual img { width: 100%; height: 100%; object-fit: cover; }
+    .product-name { font-weight: 700; font-size: 0.94rem; line-height: 1.25; min-height: 2.4em; }
 
     .product-barcode {
       font-size: 0.72rem;
@@ -356,35 +310,15 @@
       text-overflow: ellipsis;
     }
 
-    .product-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-top: auto;
-    }
-
-    .product-price-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-    }
-
-    .product-price {
-      font-weight: 800;
-      color: var(--primary);
-      font-size: 1.05rem;
-    }
-
-    .unit-tag {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
+    .product-meta { display: flex; flex-direction: column; gap: 4px; margin-top: auto; }
+    .product-price-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .product-price { font-weight: 800; color: var(--primary); font-size: 1.05rem; }
+    .unit-tag { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
 
     .stock-badge {
       display: inline-block;
       align-self: flex-start;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
@@ -392,17 +326,25 @@
       color: #166534;
     }
 
-    .stock-badge.low {
-      background: #fef3c7;
-      color: #92400e;
+    .stock-badge.low { background: #fef3c7; color: #92400e; }
+    .stock-badge.zero { background: #fee2e2; color: #991b1b; }
+
+    .alert-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-top: 4px;
     }
 
-    .stock-badge.zero {
-      background: #fee2e2;
-      color: #991b1b;
-    }
+    .alert-pill.low-stock { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .alert-pill.exp-soon { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+    .alert-pill.expired { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
-    /* Pestañas de múltiples tickets / clientes */
+    /* Pestañas de múltiples tickets */
     .tickets-bar {
       display: flex;
       align-items: center;
@@ -411,15 +353,6 @@
       padding-bottom: 8px;
       margin-bottom: 10px;
       border-bottom: 1px solid var(--border);
-    }
-
-    .tickets-bar::-webkit-scrollbar {
-      height: 4px;
-    }
-
-    .tickets-bar::-webkit-scrollbar-thumb {
-      background: #d1d5db;
-      border-radius: 999px;
     }
 
     .client-tab {
@@ -435,42 +368,13 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      transition: 0.15s;
     }
 
-    .client-tab.active {
-      background: #eff6ff;
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    .client-tab-count {
-      background: var(--border);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 1px 6px;
-      font-size: 0.72rem;
-    }
-
-    .client-tab.active .client-tab-count {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .client-tab-close {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 0 2px;
-      line-height: 1;
-    }
-
-    .client-tab-close:hover {
-      color: var(--danger);
-    }
+    .client-tab.active { background: #eff6ff; border-color: var(--primary); color: var(--primary); }
+    .client-tab-count { background: var(--border); color: var(--text); border-radius: 999px; padding: 1px 6px; font-size: 0.72rem; }
+    .client-tab.active .client-tab-count { background: var(--primary); color: #fff; }
+    .client-tab-close { background: transparent; border: none; color: var(--muted); font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+    .client-tab-close:hover { color: var(--danger); }
 
     .add-ticket-btn {
       padding: 6px 11px;
@@ -484,22 +388,8 @@
       white-space: nowrap;
     }
 
-    .add-ticket-btn:hover {
-      background: #dbeafe;
-    }
-
-    /* Panel Ticket */
-    .ticket-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      z-index: 45;
-    }
-
-    .ticket-backdrop.show {
-      display: block;
-    }
+    .ticket-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 45; }
+    .ticket-backdrop.show { display: block; }
 
     .ticket-panel {
       background: var(--surface);
@@ -514,206 +404,45 @@
       overflow: hidden;
     }
 
-    .ticket-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
+    .ticket-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .ticket-header h2 { font-size: 1.05rem; }
+    .ticket-close-btn { display: none; background: #f3f4f6; border: none; border-radius: 8px; padding: 6px 10px; font-weight: 700; cursor: pointer; }
+    .ticket-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; min-height: 110px; }
+    .ticket-empty { text-align: center; color: var(--muted); padding: 24px 12px; font-size: 0.9rem; }
+    .ticket-row { border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; }
+    .ticket-row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .ticket-item-name { font-weight: 600; font-size: 0.92rem; }
+    .ticket-item-sub { font-size: 0.8rem; color: var(--muted); }
+    .ticket-row-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .qty-controls { display: flex; align-items: center; gap: 4px; }
+    .qty-btn { width: 30px; height: 30px; border: 1px solid var(--border); background: #f9fafb; border-radius: 6px; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    .qty-input { width: 56px; height: 30px; text-align: center; border: 1px solid var(--border); border-radius: 6px; font-weight: 600; font-size: 0.9rem; }
+    .ticket-unit-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-left: 2px; }
+    .ticket-line-total { font-weight: 700; font-size: 0.95rem; white-space: nowrap; }
+    .btn-icon-danger { background: transparent; border: none; color: var(--danger); cursor: pointer; font-size: 1.05rem; padding: 2px 6px; border-radius: 4px; }
+    .btn-icon-danger:hover { background: #fee2e2; }
+    .ticket-summary { border-top: 1px dashed var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem; }
+    .summary-row.total { font-size: 1.3rem; font-weight: 800; color: var(--text); }
 
-    .ticket-header h2 {
-      font-size: 1.05rem;
-    }
-
-    .ticket-close-btn {
-      display: none;
-      background: #f3f4f6;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .ticket-items {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
-      min-height: 110px;
-    }
-
-    .ticket-empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 24px 12px;
-      font-size: 0.9rem;
-    }
-
-    .ticket-row {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .ticket-row-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .ticket-item-name {
-      font-weight: 600;
-      font-size: 0.92rem;
-    }
-
-    .ticket-item-sub {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .ticket-row-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .qty-controls {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .qty-btn {
-      width: 30px;
-      height: 30px;
-      border: 1px solid var(--border);
-      background: #f9fafb;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 1rem;
-      cursor: pointer;
-    }
-
-    .qty-btn:hover {
-      background: #e5e7eb;
-    }
-
-    .qty-input {
-      width: 56px;
-      height: 30px;
-      text-align: center;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-weight: 600;
-      font-size: 0.9rem;
-    }
-
-    .ticket-unit-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
-      margin-left: 2px;
-    }
-
-    .ticket-line-total {
-      font-weight: 700;
-      font-size: 0.95rem;
-      white-space: nowrap;
-    }
-
-    .btn-icon-danger {
-      background: transparent;
-      border: none;
-      color: var(--danger);
-      cursor: pointer;
-      font-size: 1.05rem;
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-
-    .btn-icon-danger:hover {
-      background: #fee2e2;
-    }
-
-    .ticket-summary {
-      border-top: 1px dashed var(--border);
-      padding-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.95rem;
-    }
-
-    .summary-row.total {
-      font-size: 1.3rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .btn {
-      padding: 10px 14px;
-      border: none;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.15s;
-      font-size: 0.92rem;
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
+    .btn { padding: 10px 14px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.15s; font-size: 0.92rem; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-success { background: var(--success); color: #fff; }
     .btn-success:hover:not(:disabled) { background: var(--success-hover); }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-danger:hover:not(:disabled) { background: var(--danger-hover); }
+    .btn-warn { background: var(--warn); color: #fff; }
     .btn-secondary { background: #e5e7eb; color: var(--text); }
     .btn-secondary:hover:not(:disabled) { background: #d1d5db; }
     .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
 
-    .ticket-actions {
-      display: grid;
-      grid-template-columns: 1fr 2fr;
-      gap: 8px;
-    }
+    .ticket-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
 
-    /* Caja de video del escáner */
-    .scanner-box {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #0f172a;
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    .modal-card .scanner-box {
-      aspect-ratio: 4 / 3;
-    }
-
-    .scanner-box video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .scanner-box { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #0f172a; border-radius: 10px; overflow: hidden; }
+    .modal-card .scanner-box { aspect-ratio: 4 / 3; }
+    .scanner-box video { width: 100%; height: 100%; object-fit: cover; }
 
     .scanner-reticle {
       position: absolute;
@@ -722,12 +451,9 @@
       border-radius: 10px;
       box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35);
       pointer-events: none;
-      transition: border-color 0.2s ease;
     }
 
-    .scanner-reticle.cooldown {
-      border-color: #f59e0b;
-    }
+    .scanner-reticle.cooldown { border-color: #f59e0b; }
 
     .scanner-status {
       font-size: 0.84rem;
@@ -741,19 +467,10 @@
       text-align: center;
     }
 
-    .scanner-status.ok {
-      color: #166534;
-      background: #dcfce7;
-      border-color: #86efac;
-    }
+    .scanner-status.ok { color: #166534; background: #dcfce7; border-color: #86efac; }
+    .scanner-status.wait { color: #92400e; background: #fef3c7; border-color: #fcd34d; }
 
-    .scanner-status.wait {
-      color: #92400e;
-      background: #fef3c7;
-      border-color: #fcd34d;
-    }
-
-    /* Ventanas Emergentes (Modales) */
+    /* Modales */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -766,18 +483,18 @@
       padding: 16px;
     }
 
-    .modal-overlay.show {
-      display: flex;
-    }
+    .modal-overlay.show { display: flex; }
 
     .modal-card {
       background: var(--surface);
       border-radius: 16px;
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       padding: 20px;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
       animation: modalPop 0.2s ease;
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
     @keyframes modalPop {
@@ -785,234 +502,100 @@
       to { transform: scale(1); opacity: 1; }
     }
 
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .modal-header h3 { font-size: 1.15rem; }
+    .modal-close { background: #f3f4f6; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; font-weight: 700; cursor: pointer; }
 
-    .modal-header h3 {
-      font-size: 1.15rem;
-    }
+    .modal-total-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 14px; }
+    .modal-total-box span { display: block; font-size: 0.85rem; color: var(--primary); font-weight: 700; text-transform: uppercase; }
+    .modal-total-box strong { font-size: 2rem; color: var(--text); }
 
-    .modal-close {
-      background: #f3f4f6;
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .cash-input-lg { width: 100%; padding: 12px 14px; border: 2px solid var(--border); border-radius: 10px; font-size: 1.4rem; font-weight: 800; text-align: right; outline: none; margin-top: 6px; }
+    .cash-input-lg:focus { border-color: var(--primary); }
 
-    .modal-total-box {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 12px;
-      padding: 14px;
-      text-align: center;
-      margin-bottom: 14px;
-    }
+    .quick-cash { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 14px; }
+    .quick-btn { padding: 8px 4px; border: 1px solid var(--border); background: #f9fafb; border-radius: 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
 
-    .modal-total-box span {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--primary);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
+    .change-box { border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; background: #f3f4f6; border: 1px solid var(--border); margin-bottom: 16px; }
+    .change-box.ok { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .change-box.short { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+    .change-box strong { font-size: 1.45rem; }
 
-    .modal-total-box strong {
-      font-size: 2rem;
-      color: var(--text);
-    }
-
-    .cash-input-lg {
-      width: 100%;
-      padding: 12px 14px;
-      border: 2px solid var(--border);
-      border-radius: 10px;
-      font-size: 1.4rem;
-      font-weight: 800;
-      text-align: right;
-      outline: none;
-      margin-top: 6px;
-    }
-
-    .cash-input-lg:focus {
-      border-color: var(--primary);
-    }
-
-    .quick-cash {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin: 10px 0 14px;
-    }
-
-    .quick-btn {
-      padding: 8px 4px;
-      border: 1px solid var(--border);
-      background: #f9fafb;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-
-    .quick-btn:hover {
-      background: #e5e7eb;
-    }
-
-    .change-box {
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #f3f4f6;
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
-    }
-
-    .change-box.ok {
-      background: #dcfce7;
-      border-color: #86efac;
-      color: #166534;
-    }
-
-    .change-box.short {
-      background: #fee2e2;
-      border-color: #fca5a5;
-      color: #991b1b;
-    }
-
-    .change-box strong {
-      font-size: 1.45rem;
-    }
-
-    .modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 2fr;
-      gap: 8px;
-    }
-
-    .success-check {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: #dcfce7;
-      color: var(--success);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2rem;
-      margin: 4px auto 12px;
-    }
-
-    .receipt-summary {
-      background: #f9fafb;
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin: 14px 0 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.95rem;
-    }
+    .modal-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 12px; }
+    .success-check { width: 64px; height: 64px; border-radius: 50%; background: #dcfce7; color: var(--success); display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 4px auto 12px; }
+    .receipt-summary { background: #f9fafb; border: 1px dashed var(--border); border-radius: 10px; padding: 12px; margin: 14px 0 16px; display: flex; flex-direction: column; gap: 6px; font-size: 0.95rem; }
 
     /* Vista Stock */
-    .stock-layout {
-      display: grid;
-      grid-template-columns: 350px 1fr;
-      gap: 16px;
-      align-items: start;
-    }
+    .stock-layout { display: grid; grid-template-columns: 350px 1fr; gap: 16px; align-items: start; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+    .card h2 { font-size: 1.1rem; margin-bottom: 12px; }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .card h2 {
-      font-size: 1.1rem;
+    .stock-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
       margin-bottom: 12px;
     }
 
-    .form-group {
-      margin-bottom: 10px;
+    .stock-toolbar-right {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .form-group label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .form-group input,
-    .form-group select {
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      background: #fff;
-      width: 100%;
-    }
-
-    .input-with-btn {
-      display: flex;
-      gap: 6px;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.92rem;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-
-    th {
-      color: var(--muted);
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    .td-actions {
-      display: flex;
-      gap: 6px;
       flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      flex: 1;
+      justify-content: flex-end;
     }
 
-    /* Notificación Toast */
+    .expiry-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #fdba74;
+      background: #fff7ed;
+      color: #9a3412;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .expiry-count {
+      background: #ea580c;
+      color: #fff;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .form-group { margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+    .form-group input, .form-group select { padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; background: #fff; width: 100%; }
+    .input-with-btn { display: flex; gap: 6px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .td-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .expiry-list { display: flex; flex-direction: column; gap: 8px; }
+    .expiry-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #fafafa;
+    }
+
     .toast {
       position: fixed;
       top: 72px;
@@ -1031,23 +614,11 @@
       text-align: center;
       max-width: 90%;
     }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* Tablet (641px - 960px) */
     @media (max-width: 960px) {
-      .pos-layout,
-      .stock-layout {
-        grid-template-columns: 1fr;
-      }
-
-      body.pos-active .top-cart-btn {
-        display: inline-flex;
-      }
-
+      .pos-layout, .stock-layout { grid-template-columns: 1fr; }
+      body.pos-active .top-cart-btn { display: inline-flex; }
       .right-column {
         position: fixed;
         top: 62px;
@@ -1061,65 +632,21 @@
         pointer-events: none;
         transition: transform 0.22s ease, opacity 0.22s ease;
       }
-
-      .right-column.open {
-        transform: translateY(0);
-        opacity: 1;
-        pointer-events: auto;
-      }
-
-      .ticket-close-btn {
-        display: inline-block;
-      }
+      .right-column.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+      .ticket-close-btn { display: inline-block; }
     }
 
-    /* Celular (<= 640px): Menú inferior de botones, sin header superior */
     @media (max-width: 640px) {
-      header,
-      .top-cart-btn,
-      .above-ticket-scanner {
-        display: none !important;
-      }
-
-      .bottom-nav {
-        display: flex;
-      }
-
-      .view {
-        padding: 12px 12px 86px;
-      }
-
-      .right-column {
-        top: 12px;
-        bottom: 78px;
-        max-height: calc(100vh - 96px);
-      }
-
-      .scan-btn span.hide-xs {
-        display: none;
-      }
-
-      .products-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-      }
-
-      .product-card {
-        padding: 10px;
-      }
-
-      .product-visual {
-        height: 74px;
-        font-size: 2rem;
-      }
-
-      .form-row {
-        grid-template-columns: 1fr;
-      }
-
-      .toast {
-        top: 16px;
-      }
+      header, .top-cart-btn, .above-ticket-scanner { display: none !important; }
+      .bottom-nav { display: flex; }
+      .view { padding: 12px 12px 86px; }
+      .right-column { top: 12px; bottom: 78px; max-height: calc(100vh - 96px); }
+      .scan-btn span.hide-xs { display: none; }
+      .products-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .product-card { padding: 10px; }
+      .product-visual { height: 74px; font-size: 2rem; }
+      .form-row { grid-template-columns: 1fr; }
+      .toast { top: 16px; }
     }
   </style>
   <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
@@ -1157,7 +684,6 @@
 
       <div id="ticket-backdrop" class="ticket-backdrop" onclick="toggleMobileTicket(false)"></div>
 
-      <!-- Columna derecha: Escáner arriba del ticket (Tablet/PC) + Ticket -->
       <div id="right-column" class="right-column">
         <div id="above-ticket-scanner" class="above-ticket-scanner">
           <div class="above-ticket-top">
@@ -1205,7 +731,7 @@
     </div>
   </main>
 
-  <!-- MODAL LECTOR (Celular en Caja + Stock en cualquier pantalla) -->
+  <!-- MODAL LECTOR -->
   <div id="scanner-modal" class="modal-overlay" onclick="if(event.target === this) stopScanner()">
     <div class="modal-card">
       <div class="modal-header">
@@ -1227,7 +753,65 @@
     </div>
   </div>
 
-  <!-- MODAL 1: COBRO Y CÁLCULO DE CAMBIO -->
+  <!-- MODAL POR CADUCAR -->
+  <div id="expiry-modal" class="modal-overlay" onclick="if(event.target === this) closeExpiryModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⏳ Productos por caducar</h3>
+        <button type="button" class="modal-close" onclick="closeExpiryModal()">✕</button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+        Se muestran productos vencidos o que caducan en los próximos 7 días.
+      </p>
+      <div id="expiry-list" class="expiry-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL RESURTIR -->
+  <div id="restock-modal" class="modal-overlay" onclick="if(event.target === this) closeRestockModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="restock-title">📥 Resurtir producto</h3>
+        <button type="button" class="modal-close" onclick="closeRestockModal()">✕</button>
+      </div>
+
+      <form id="restock-form" onsubmit="confirmRestock(event)">
+        <input type="hidden" id="restock-prod-id" />
+
+        <div class="form-group">
+          <label for="restock-barcode">Código de barras (escanea para verificar)</label>
+          <div class="input-with-btn">
+            <input type="text" id="restock-barcode" placeholder="Escanea o escribe el código" />
+            <button type="button" class="scan-btn" title="Escanear código" onclick="openRestockScanner()">📷</button>
+          </div>
+          <small id="restock-barcode-msg" style="font-size:0.78rem; color:var(--muted);"></small>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="restock-qty">Cantidad a sumar</label>
+            <input type="number" id="restock-qty" step="0.01" min="0.01" required placeholder="Ej. 10" />
+          </div>
+          <div class="form-group">
+            <label for="restock-price">Precio de venta ($)</label>
+            <input type="number" id="restock-price" step="0.01" min="0" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="restock-expiry">Nueva fecha de caducidad (opcional)</label>
+          <input type="date" id="restock-expiry" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeRestockModal()">Cancelar</button>
+          <button type="submit" class="btn btn-success">Guardar resurtido</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 1: COBRO -->
   <div id="payment-modal" class="modal-overlay" onclick="if(event.target === this) closePaymentModal()">
     <div class="modal-card">
       <div class="modal-header">
@@ -1278,7 +862,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: CONFIRMACIÓN DE VENTA FINALIZADA -->
+  <!-- MODAL 2: CONFIRMACIÓN -->
   <div id="success-modal" class="modal-overlay" onclick="if(event.target === this) closeSuccessModal()">
     <div class="modal-card" style="text-align:center;">
       <div class="success-check">✓</div>
@@ -1322,7 +906,7 @@
 
           <div class="form-group">
             <label for="prod-name">Nombre del producto</label>
-            <input type="text" id="prod-name" required placeholder="Ej. Manzana roja, Agua 1L, Juguete..." />
+            <input type="text" id="prod-name" required placeholder="Ej. Manzana roja, Agua 1L..." />
           </div>
 
           <div class="form-row">
@@ -1344,9 +928,15 @@
             </div>
           </div>
 
-          <div class="form-group">
-            <label for="prod-stock">Stock disponible (permite decimales para kg, L, m)</label>
-            <input type="number" id="prod-stock" step="0.01" min="0" required placeholder="Ej. 10 o 5.5" />
+          <div class="form-row">
+            <div class="form-group">
+              <label for="prod-stock">Stock disponible</label>
+              <input type="number" id="prod-stock" step="0.01" min="0" required placeholder="Ej. 10 o 5.5" />
+            </div>
+            <div class="form-group">
+              <label for="prod-expiry">Caducidad (opcional)</label>
+              <input type="date" id="prod-expiry" />
+            </div>
           </div>
 
           <div class="form-group">
@@ -1362,10 +952,16 @@
       </section>
 
       <section class="card">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+        <div class="stock-toolbar">
           <h2 style="margin:0;">📦 Inventario actual</h2>
-          <input type="text" id="stock-search" placeholder="Filtrar por nombre o código..." oninput="renderStockTable()"
-                 style="padding:9px 12px; border:1px solid var(--border); border-radius:8px; min-width:190px; flex:1; max-width:280px;" />
+          <div class="stock-toolbar-right">
+            <button type="button" class="expiry-btn" onclick="openExpiryModal()">
+              <span>⏳ Por caducar</span>
+              <span id="expiry-badge-count" class="expiry-count">0</span>
+            </button>
+            <input type="text" id="stock-search" placeholder="Filtrar por nombre o código..." oninput="renderStockTable()"
+                   style="padding:9px 12px; border:1px solid var(--border); border-radius:8px; min-width:180px; flex:1; max-width:260px;" />
+          </div>
         </div>
         <div class="table-wrap">
           <table>
@@ -1373,7 +969,7 @@
               <tr>
                 <th>Producto</th>
                 <th>Precio</th>
-                <th>Stock</th>
+                <th>Stock / Alertas</th>
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -1384,7 +980,6 @@
     </div>
   </main>
 
-  <!-- Barra inferior fija en celulares -->
   <nav class="bottom-nav" aria-label="Navegación inferior">
     <button type="button" id="nav-pos" class="bottom-nav-btn active" onclick="switchTab('pos')">
       <span>🛒</span>
@@ -1403,21 +998,21 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'pos_productos_v3';
+    const STORAGE_KEY = 'pos_productos_v4';
     const SCAN_COOLDOWN_MS = 1500;
+    const LOW_STOCK_THRESHOLD = 3;
+    const EXPIRY_DAYS_WINDOW = 7;
 
     const DEFAULT_PRODUCTS = [
-      { id: 1, barcode: '7501000000011', name: 'Agua Natural', price: 15, stock: 24, unit: 'pza', icon: '💧' },
-      { id: 2, barcode: '7501000000028', name: 'Manzana Roja', price: 42, stock: 12.5, unit: 'kg', icon: '🍎' },
-      { id: 3, barcode: '7501000000035', name: 'Leche Fresca', price: 28, stock: 10, unit: 'L', icon: '🥛' },
-      { id: 4, barcode: '7501000000042', name: 'Café Molido', price: 95, stock: 3.5, unit: 'kg', icon: '☕' },
-      { id: 5, barcode: '7501000000059', name: 'Cable USB', price: 85, stock: 8, unit: 'pza', icon: '🔌' },
-      { id: 6, barcode: '7501000000066', name: 'Listón Satinado', price: 12, stock: 15, unit: 'm', icon: '🎀' }
+      { id: 1, barcode: '7501000000011', name: 'Agua Natural', price: 15, stock: 24, unit: 'pza', icon: '💧', expiry: '' },
+      { id: 2, barcode: '7501000000028', name: 'Manzana Roja', price: 42, stock: 2.5, unit: 'kg', icon: '🍎', expiry: '' },
+      { id: 3, barcode: '7501000000035', name: 'Leche Fresca', price: 28, stock: 10, unit: 'L', icon: '🥛', expiry: '' },
+      { id: 4, barcode: '7501000000042', name: 'Café Molido', price: 95, stock: 1.5, unit: 'kg', icon: '☕', expiry: '' },
+      { id: 5, barcode: '7501000000059', name: 'Cable USB', price: 85, stock: 8, unit: 'pza', icon: '🔌', expiry: '' },
+      { id: 6, barcode: '7501000000066', name: 'Listón Satinado', price: 12, stock: 0, unit: 'm', icon: '🎀', expiry: '' }
     ];
 
-    const UNIT_LABELS = {
-      pza: 'pza', kg: 'kg', g: 'g', L: 'L', ml: 'ml', m: 'm', paq: 'paq'
-    };
+    const UNIT_LABELS = { pza: 'pza', kg: 'kg', g: 'g', L: 'L', ml: 'ml', m: 'm', paq: 'paq' };
 
     let products = loadProducts();
     let nextTicketSeq = 2;
@@ -1425,8 +1020,7 @@
     let activeTicketId = 1;
     let currentTab = 'pos';
 
-    // Estado del lector de cámara
-    let scannerMode = null; // null | 'pos-above' | 'pos-modal' | 'stock-modal'
+    let scannerMode = null; // null | 'pos-above' | 'pos-modal' | 'stock-modal' | 'restock-modal'
     let cameraStream = null;
     let facingMode = 'environment';
     let scanRafId = null;
@@ -1435,8 +1029,8 @@
     let lastScanTime = 0;
     let cooldownTimer = null;
     let audioCtx = null;
+    let reopenRestockAfterScan = false;
 
-    // Respaldo de audio WAV corto (por si Web Audio queda bloqueado en algún móvil)
     function buildBeepWav(notes) {
       const sampleRate = 8000;
       const totalMs = notes.reduce((s, n) => s + n.ms, 0);
@@ -1444,20 +1038,11 @@
       const buffer = new ArrayBuffer(44 + samples);
       const view = new DataView(buffer);
       const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
-      writeStr(0, 'RIFF');
-      view.setUint32(4, 36 + samples, true);
-      writeStr(8, 'WAVE');
-      writeStr(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate, true);
-      view.setUint16(32, 1, true);
-      view.setUint16(34, 8, true);
-      writeStr(36, 'data');
-      view.setUint32(40, samples, true);
-
+      writeStr(0, 'RIFF'); view.setUint32(4, 36 + samples, true); writeStr(8, 'WAVE');
+      writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true);
+      writeStr(36, 'data'); view.setUint32(40, samples, true);
       let idx = 0;
       for (const n of notes) {
         const count = Math.floor((sampleRate * n.ms) / 1000);
@@ -1475,11 +1060,7 @@
 
     const okAudio = new Audio(buildBeepWav([{ freq: 1180, ms: 65 }, { freq: 1560, ms: 90 }]));
     const errAudio = new Audio(buildBeepWav([{ freq: 260, ms: 220 }]));
-    const saleAudio = new Audio(buildBeepWav([
-      { freq: 784, ms: 80 },
-      { freq: 1046.5, ms: 80 },
-      { freq: 1318.5, ms: 160 }
-    ]));
+    const saleAudio = new Audio(buildBeepWav([{ freq: 784, ms: 80 }, { freq: 1046.5, ms: 80 }, { freq: 1318.5, ms: 160 }]));
     [okAudio, errAudio, saleAudio].forEach(a => { a.volume = 1; });
 
     function unlockAudio() {
@@ -1501,109 +1082,53 @@
         if (audioCtx && audioCtx.state === 'running') {
           const now = audioCtx.currentTime;
           if (type === 'error') {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.type = 'sawtooth';
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.type = 'sawtooth';
             osc.frequency.setValueAtTime(260, now);
-            gain.gain.setValueAtTime(0.01, now);
-            gain.gain.exponentialRampToValueAtTime(0.26, now + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-            osc.start(now);
-            osc.stop(now + 0.25);
+            gain.gain.setValueAtTime(0.01, now); gain.gain.exponentialRampToValueAtTime(0.26, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24); osc.start(now); osc.stop(now + 0.25);
           } else if (type === 'sale') {
-            const freqs = [784, 1046.5, 1318.5];
-            freqs.forEach((f, i) => {
-              const osc = audioCtx.createOscillator();
-              const gain = audioCtx.createGain();
-              osc.connect(gain);
-              gain.connect(audioCtx.destination);
-              osc.type = 'triangle';
-              const start = now + i * 0.085;
-              osc.frequency.setValueAtTime(f, start);
-              gain.gain.setValueAtTime(0.01, start);
-              gain.gain.exponentialRampToValueAtTime(0.32, start + 0.015);
-              gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
-              osc.start(start);
-              osc.stop(start + 0.23);
+            [784, 1046.5, 1318.5].forEach((f, i) => {
+              const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+              osc.connect(gain); gain.connect(audioCtx.destination); osc.type = 'triangle';
+              const start = now + i * 0.085; osc.frequency.setValueAtTime(f, start);
+              gain.gain.setValueAtTime(0.01, start); gain.gain.exponentialRampToValueAtTime(0.32, start + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22); osc.start(start); osc.stop(start + 0.23);
             });
           } else {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(1180, now);
-            osc.frequency.setValueAtTime(1560, now + 0.06);
-            gain.gain.setValueAtTime(0.01, now);
-            gain.gain.exponentialRampToValueAtTime(0.32, now + 0.015);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-            osc.start(now);
-            osc.stop(now + 0.17);
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.type = 'triangle';
+            osc.frequency.setValueAtTime(1180, now); osc.frequency.setValueAtTime(1560, now + 0.06);
+            gain.gain.setValueAtTime(0.01, now); gain.gain.exponentialRampToValueAtTime(0.32, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16); osc.start(now); osc.stop(now + 0.17);
           }
           playedWebAudio = true;
         }
       } catch (e) {}
-
       if (!playedWebAudio) {
         try {
           const el = type === 'error' ? errAudio : (type === 'sale' ? saleAudio : okAudio);
-          el.currentTime = 0;
-          el.play().catch(() => {});
+          el.currentTime = 0; el.play().catch(() => {});
         } catch (e) {}
       }
     }
 
-    function isPhoneViewport() {
-      return window.innerWidth <= 640;
-    }
+    function isPhoneViewport() { return window.innerWidth <= 640; }
 
-    function getActiveTicket() {
-      let t = tickets.find(tk => tk.id === activeTicketId);
-      if (!t && tickets.length > 0) {
-        activeTicketId = tickets[0].id;
-        t = tickets[0];
+    function getExpiryStatus(expiryStr) {
+      if (!expiryStr) return null;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const [y, m, d] = expiryStr.split('-').map(Number);
+      if (!y || !m || !d) return null;
+      const exp = new Date(y, m - 1, d);
+      exp.setHours(0, 0, 0, 0);
+      const diffDays = Math.round((exp - today) / 86400000);
+      if (diffDays < 0) return { state: 'expired', label: `Caducado (${expiryStr})`, diffDays };
+      if (diffDays <= EXPIRY_DAYS_WINDOW) {
+        return { state: 'soon', label: diffDays === 0 ? 'Caduca hoy' : `Caduca en ${diffDays}d`, diffDays };
       }
-      return t;
-    }
-
-    function addNewTicket() {
-      const id = nextTicketSeq++;
-      tickets.push({ id, name: `Cliente ${id}`, items: [] });
-      activeTicketId = id;
-      renderAllTicketUI();
-      renderPOS();
-      showToast(`Ticket "Cliente ${id}" abierto`);
-    }
-
-    function switchTicket(id) {
-      activeTicketId = id;
-      renderAllTicketUI();
-      renderPOS();
-    }
-
-    function closeTicket(id, event) {
-      if (event) event.stopPropagation();
-      const target = tickets.find(t => t.id === id);
-      if (!target) return;
-      if (target.items.length > 0 && !confirm(`"${target.name}" tiene productos sin cobrar. ¿Cerrar este ticket?`)) return;
-
-      if (tickets.length === 1) {
-        target.items = [];
-      } else {
-        tickets = tickets.filter(t => t.id !== id);
-        if (activeTicketId === id) activeTicketId = tickets[0].id;
-      }
-      renderAllTicketUI();
-      renderPOS();
-    }
-
-    function getReservedQtyAllTickets(productId) {
-      return tickets.reduce((sum, tk) => {
-        const found = tk.items.find(i => i.productId === productId);
-        return sum + (found ? found.qty : 0);
-      }, 0);
+      return { state: 'ok', label: expiryStr, diffDays };
     }
 
     function loadProducts() {
@@ -1615,65 +1140,68 @@
       return [...DEFAULT_PRODUCTS];
     }
 
-    function persistProducts() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
-    }
-
-    function isDecimalUnit(unit) {
-      return ['kg', 'g', 'L', 'ml', 'm'].includes(unit);
-    }
-
-    function formatQty(num) {
-      return Number(num.toFixed(3)).toString();
-    }
-
-    function formatMoney(n) {
-      return '$' + Number(n).toFixed(2);
-    }
+    function persistProducts() { localStorage.setItem(STORAGE_KEY, JSON.stringify(products)); }
+    function isDecimalUnit(unit) { return ['kg', 'g', 'L', 'ml', 'm'].includes(unit); }
+    function formatQty(num) { return Number(num.toFixed(3)).toString(); }
+    function formatMoney(n) { return '$' + Number(n).toFixed(2); }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
+      t.textContent = msg; t.classList.add('show');
       clearTimeout(t._timer);
       t._timer = setTimeout(() => t.classList.remove('show'), 2300);
     }
 
+    function getActiveTicket() {
+      let t = tickets.find(tk => tk.id === activeTicketId);
+      if (!t && tickets.length > 0) { activeTicketId = tickets[0].id; t = tickets[0]; }
+      return t;
+    }
+
+    function addNewTicket() {
+      const id = nextTicketSeq++;
+      tickets.push({ id, name: `Cliente ${id}`, items: [] });
+      activeTicketId = id;
+      renderAllTicketUI(); renderPOS();
+      showToast(`Ticket "Cliente ${id}" abierto`);
+    }
+
+    function switchTicket(id) { activeTicketId = id; renderAllTicketUI(); renderPOS(); }
+
+    function closeTicket(id, event) {
+      if (event) event.stopPropagation();
+      const target = tickets.find(t => t.id === id);
+      if (!target) return;
+      if (target.items.length > 0 && !confirm(`"${target.name}" tiene productos sin cobrar. ¿Cerrar este ticket?`)) return;
+      if (tickets.length === 1) target.items = [];
+      else { tickets = tickets.filter(t => t.id !== id); if (activeTicketId === id) activeTicketId = tickets[0].id; }
+      renderAllTicketUI(); renderPOS();
+    }
+
+    function getReservedQtyAllTickets(productId) {
+      return tickets.reduce((sum, tk) => {
+        const found = tk.items.find(i => i.productId === productId);
+        return sum + (found ? found.qty : 0);
+      }, 0);
+    }
+
     function switchTab(tab) {
-      try {
-        stopScanner();
-      } catch (e) {}
-
+      try { stopScanner(); } catch (e) {}
       currentTab = tab;
-
-      const rightCol = document.getElementById('right-column');
-      const backdrop = document.getElementById('ticket-backdrop');
-      if (rightCol) rightCol.classList.remove('open');
-      if (backdrop) backdrop.classList.remove('show');
-
+      document.getElementById('right-column')?.classList.remove('open');
+      document.getElementById('ticket-backdrop')?.classList.remove('show');
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      const targetView = document.getElementById('view-' + tab);
-      if (targetView) targetView.classList.add('active');
-
+      document.getElementById('view-' + tab)?.classList.add('active');
       document.getElementById('top-tab-pos')?.classList.toggle('active', tab === 'pos');
       document.getElementById('top-tab-stock')?.classList.toggle('active', tab === 'stock');
       document.getElementById('nav-pos')?.classList.toggle('active', tab === 'pos');
       document.getElementById('nav-stock')?.classList.toggle('active', tab === 'stock');
-
-      if (tab === 'pos') {
-        document.body.classList.add('pos-active');
-        renderPOS();
-      } else {
-        document.body.classList.remove('pos-active');
-        renderStockTable();
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      }
+      if (tab === 'pos') { document.body.classList.add('pos-active'); renderPOS(); }
+      else { document.body.classList.remove('pos-active'); renderStockTable(); window.scrollTo({ top: 0, behavior: 'instant' }); }
     }
 
     function toggleMobileTicket(forceState) {
-      if (currentTab !== 'pos') {
-        switchTab('pos');
-      }
+      if (currentTab !== 'pos') switchTab('pos');
       const col = document.getElementById('right-column');
       const backdrop = document.getElementById('ticket-backdrop');
       const shouldOpen = typeof forceState === 'boolean' ? forceState : !col.classList.contains('open');
@@ -1685,9 +1213,7 @@
       ['top-cart-btn', 'nav-ticket'].forEach(id => {
         const btn = document.getElementById(id);
         if (!btn) return;
-        btn.classList.remove('pulse');
-        void btn.offsetWidth;
-        btn.classList.add('pulse');
+        btn.classList.remove('pulse'); void btn.offsetWidth; btn.classList.add('pulse');
       });
     }
 
@@ -1702,23 +1228,17 @@
     function renderPOS() {
       const grid = document.getElementById('products-grid');
       const q = document.getElementById('pos-search').value.toLowerCase().trim();
-      const filtered = products.filter(p =>
-        p.name.toLowerCase().includes(q) ||
-        (p.barcode || '').toLowerCase().includes(q)
-      );
-
+      const filtered = products.filter(p => p.name.toLowerCase().includes(q) || (p.barcode || '').toLowerCase().includes(q));
       if (filtered.length === 0) {
         grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:40px;">No se encontraron productos.</div>`;
         return;
       }
-
       grid.innerHTML = filtered.map(p => {
         const unit = UNIT_LABELS[p.unit] || p.unit || 'pza';
         const reserved = getReservedQtyAllTickets(p.id);
         const available = Math.max(0, Number((p.stock - reserved).toFixed(3)));
-        const badgeClass = available <= 0 ? 'zero' : (available <= 3 ? 'low' : '');
+        const badgeClass = available <= 0 ? 'zero' : (available <= LOW_STOCK_THRESHOLD ? 'low' : '');
         const isOut = available <= 0;
-
         return `
           <div class="product-card ${isOut ? 'out-of-stock' : ''}" onclick="addToCart(${p.id})">
             <div class="product-visual">${renderVisual(p.icon)}</div>
@@ -1740,27 +1260,15 @@
       const prod = products.find(p => p.id === productId);
       const ticket = getActiveTicket();
       if (!prod || !ticket) return false;
-
       const step = isDecimalUnit(prod.unit) ? 0.5 : 1;
       const reservedAll = getReservedQtyAllTickets(productId);
       const availableGlobal = Math.max(0, Number((prod.stock - reservedAll).toFixed(3)));
-
-      if (availableGlobal <= 0) {
-        showToast(`Sin más stock disponible de ${prod.name}`);
-        return false;
-      }
-
+      if (availableGlobal <= 0) { showToast(`Sin más stock disponible de ${prod.name}`); return false; }
       const addAmount = availableGlobal >= step ? step : availableGlobal;
       const existing = ticket.items.find(c => c.productId === productId);
-      if (existing) {
-        existing.qty = Number((existing.qty + addAmount).toFixed(3));
-      } else {
-        ticket.items.push({ productId, qty: addAmount });
-      }
-
-      renderAllTicketUI();
-      renderPOS();
-      pulseTopCart();
+      if (existing) existing.qty = Number((existing.qty + addAmount).toFixed(3));
+      else ticket.items.push({ productId, qty: addAmount });
+      renderAllTicketUI(); renderPOS(); pulseTopCart();
       return true;
     }
 
@@ -1770,21 +1278,13 @@
       if (!prod || !ticket) return;
       const item = ticket.items.find(c => c.productId === productId);
       if (!item) return;
-
       const otherReserved = getReservedQtyAllTickets(productId) - item.qty;
       const maxForThisTicket = Math.max(0, Number((prod.stock - otherReserved).toFixed(3)));
       const nextQty = Number((item.qty + delta).toFixed(3));
-
-      if (nextQty <= 0) {
-        ticket.items = ticket.items.filter(c => c.productId !== productId);
-      } else if (nextQty > maxForThisTicket) {
-        showToast(`Stock máximo disponible: ${formatQty(maxForThisTicket)} ${prod.unit}`);
-        item.qty = maxForThisTicket;
-      } else {
-        item.qty = nextQty;
-      }
-      renderAllTicketUI();
-      renderPOS();
+      if (nextQty <= 0) ticket.items = ticket.items.filter(c => c.productId !== productId);
+      else if (nextQty > maxForThisTicket) { showToast(`Stock máximo: ${formatQty(maxForThisTicket)} ${prod.unit}`); item.qty = maxForThisTicket; }
+      else item.qty = nextQty;
+      renderAllTicketUI(); renderPOS();
     }
 
     function setQty(productId, value) {
@@ -1793,37 +1293,27 @@
       if (!prod || !ticket) return;
       const item = ticket.items.find(c => c.productId === productId);
       if (!item) return;
-
       const otherReserved = getReservedQtyAllTickets(productId) - item.qty;
       const maxForThisTicket = Math.max(0, Number((prod.stock - otherReserved).toFixed(3)));
       const parsed = parseFloat(value);
-
-      if (isNaN(parsed) || parsed <= 0) {
-        ticket.items = ticket.items.filter(c => c.productId !== productId);
-      } else if (parsed > maxForThisTicket) {
-        showToast(`Stock máximo disponible: ${formatQty(maxForThisTicket)} ${prod.unit}`);
-        item.qty = maxForThisTicket;
-      } else {
-        item.qty = Number(parsed.toFixed(3));
-      }
-      renderAllTicketUI();
-      renderPOS();
+      if (isNaN(parsed) || parsed <= 0) ticket.items = ticket.items.filter(c => c.productId !== productId);
+      else if (parsed > maxForThisTicket) { showToast(`Stock máximo: ${formatQty(maxForThisTicket)} ${prod.unit}`); item.qty = maxForThisTicket; }
+      else item.qty = Number(parsed.toFixed(3));
+      renderAllTicketUI(); renderPOS();
     }
 
     function removeFromCart(productId) {
       const ticket = getActiveTicket();
       if (!ticket) return;
       ticket.items = ticket.items.filter(c => c.productId !== productId);
-      renderAllTicketUI();
-      renderPOS();
+      renderAllTicketUI(); renderPOS();
     }
 
     function clearTicket() {
       const ticket = getActiveTicket();
       if (!ticket || ticket.items.length === 0) return;
       ticket.items = [];
-      renderAllTicketUI();
-      renderPOS();
+      renderAllTicketUI(); renderPOS();
     }
 
     function getTicketTotal(ticket) {
@@ -1836,51 +1326,33 @@
 
     function renderTicketsBar() {
       const bar = document.getElementById('tickets-bar');
-      bar.innerHTML = tickets.map(tk => {
-        const isActive = tk.id === activeTicketId;
-        return `
-          <div class="client-tab ${isActive ? 'active' : ''}" onclick="switchTicket(${tk.id})">
-            <span>${escapeHtml(tk.name)}</span>
-            <span class="client-tab-count">${tk.items.length}</span>
-            ${tickets.length > 1 ? `<button type="button" class="client-tab-close" title="Cerrar ticket" onclick="closeTicket(${tk.id}, event)">✕</button>` : ''}
-          </div>
-        `;
-      }).join('') + `<button type="button" class="add-ticket-btn" onclick="addNewTicket()">+ Cliente</button>`;
+      bar.innerHTML = tickets.map(tk => `
+        <div class="client-tab ${tk.id === activeTicketId ? 'active' : ''}" onclick="switchTicket(${tk.id})">
+          <span>${escapeHtml(tk.name)}</span>
+          <span class="client-tab-count">${tk.items.length}</span>
+          ${tickets.length > 1 ? `<button type="button" class="client-tab-close" onclick="closeTicket(${tk.id}, event)">✕</button>` : ''}
+        </div>
+      `).join('') + `<button type="button" class="add-ticket-btn" onclick="addNewTicket()">+ Cliente</button>`;
     }
 
     function renderAllTicketUI() {
-      tickets.forEach(tk => {
-        tk.items = tk.items.filter(item => products.some(p => p.id === item.productId));
-      });
-
+      tickets.forEach(tk => { tk.items = tk.items.filter(item => products.some(p => p.id === item.productId)); });
       const ticket = getActiveTicket();
       renderTicketsBar();
-
       const container = document.getElementById('ticket-items');
-      const titleEl = document.getElementById('active-ticket-title');
-      const countEl = document.getElementById('ticket-count');
-      const totalEl = document.getElementById('ticket-total');
-      const topCountEl = document.getElementById('top-cart-count');
-      const topTotalEl = document.getElementById('top-cart-total');
-      const botCountEl = document.getElementById('bottom-cart-count');
-      const botTotalEl = document.getElementById('bottom-cart-total');
-
       const lineCount = ticket ? ticket.items.length : 0;
       const totalAmount = formatMoney(getTicketTotal(ticket));
-
-      titleEl.textContent = `🧾 ${ticket ? ticket.name : 'Ticket'}`;
-      countEl.textContent = `${lineCount} ${lineCount === 1 ? 'producto' : 'productos'}`;
-      totalEl.textContent = totalAmount;
-      topCountEl.textContent = lineCount;
-      topTotalEl.textContent = totalAmount;
-      botCountEl.textContent = lineCount;
-      botTotalEl.textContent = totalAmount;
-
+      document.getElementById('active-ticket-title').textContent = `🧾 ${ticket ? ticket.name : 'Ticket'}`;
+      document.getElementById('ticket-count').textContent = `${lineCount} ${lineCount === 1 ? 'producto' : 'productos'}`;
+      document.getElementById('ticket-total').textContent = totalAmount;
+      document.getElementById('top-cart-count').textContent = lineCount;
+      document.getElementById('top-cart-total').textContent = totalAmount;
+      document.getElementById('bottom-cart-count').textContent = lineCount;
+      document.getElementById('bottom-cart-total').textContent = totalAmount;
       if (!ticket || ticket.items.length === 0) {
         container.innerHTML = `<div class="ticket-empty">Toca un producto o activa el escáner.</div>`;
         return;
       }
-
       container.innerHTML = ticket.items.map(item => {
         const p = products.find(pr => pr.id === item.productId);
         const unit = UNIT_LABELS[p.unit] || p.unit || 'pza';
@@ -1892,13 +1364,12 @@
                 <div class="ticket-item-name">${escapeHtml(p.name)}</div>
                 <div class="ticket-item-sub">${formatMoney(p.price)} / ${unit}</div>
               </div>
-              <button type="button" class="btn-icon-danger" title="Quitar" onclick="removeFromCart(${p.id})">✕</button>
+              <button type="button" class="btn-icon-danger" onclick="removeFromCart(${p.id})">✕</button>
             </div>
             <div class="ticket-row-bottom">
               <div class="qty-controls">
                 <button type="button" class="qty-btn" onclick="changeQty(${p.id}, -${step})">-</button>
-                <input class="qty-input" type="number" step="${isDecimalUnit(p.unit) ? '0.01' : '1'}" min="0" value="${formatQty(item.qty)}"
-                       onchange="setQty(${p.id}, this.value)" />
+                <input class="qty-input" type="number" step="${isDecimalUnit(p.unit) ? '0.01' : '1'}" min="0" value="${formatQty(item.qty)}" onchange="setQty(${p.id}, this.value)" />
                 <span class="ticket-unit-label">${unit}</span>
                 <button type="button" class="qty-btn" onclick="changeQty(${p.id}, ${step})">+</button>
               </div>
@@ -1909,21 +1380,13 @@
       }).join('');
     }
 
-    // Escáner: ventana emergente en celular; arriba del ticket en tablet/PC
+    // Escáner
     async function togglePOSScanner() {
       unlockAudio();
-      if (scannerMode === 'pos-above' || scannerMode === 'pos-modal') {
-        stopScanner();
-        return;
-      }
-      stopScanner();
-      lastScanCode = '';
-      lastScanTime = 0;
-
+      if (scannerMode === 'pos-above' || scannerMode === 'pos-modal') { stopScanner(); return; }
+      stopScanner(); lastScanCode = ''; lastScanTime = 0;
       const btn = document.getElementById('pos-scan-btn');
-      btn.classList.add('active-scan');
-      btn.innerHTML = '⏹ <span class="hide-xs">Apagar</span>';
-
+      btn.classList.add('active-scan'); btn.innerHTML = '⏹ <span class="hide-xs">Apagar</span>';
       if (isPhoneViewport()) {
         scannerMode = 'pos-modal';
         document.getElementById('scanner-modal-title').textContent = '📷 Escanear producto';
@@ -1941,12 +1404,21 @@
     }
 
     async function openStockScanner() {
-      unlockAudio();
-      stopScanner();
-      scannerMode = 'stock-modal';
-      lastScanCode = '';
-      lastScanTime = 0;
+      unlockAudio(); reopenRestockAfterScan = false; stopScanner();
+      scannerMode = 'stock-modal'; lastScanCode = ''; lastScanTime = 0;
       document.getElementById('scanner-modal-title').textContent = '📷 Escanear código para Stock';
+      document.getElementById('modal-scanner-reticle').classList.remove('cooldown');
+      document.getElementById('scanner-modal').classList.add('show');
+      setScannerStatus('Solicitando acceso a la cámara...', '');
+      await startCameraStream(document.getElementById('modal-scanner-video'));
+    }
+
+    async function openRestockScanner() {
+      unlockAudio(); reopenRestockAfterScan = true;
+      document.getElementById('restock-modal').classList.remove('show');
+      stopCameraStreamOnly();
+      scannerMode = 'restock-modal'; lastScanCode = ''; lastScanTime = 0;
+      document.getElementById('scanner-modal-title').textContent = '📷 Escanear código para Resurtir';
       document.getElementById('modal-scanner-reticle').classList.remove('cooldown');
       document.getElementById('scanner-modal').classList.add('show');
       setScannerStatus('Solicitando acceso a la cámara...', '');
@@ -1957,43 +1429,30 @@
       const id = scannerMode === 'pos-above' ? 'above-scanner-status' : 'modal-scanner-status';
       const el = document.getElementById(id);
       if (!el) return;
-      el.textContent = text;
-      el.className = 'scanner-status' + (state ? ' ' + state : '');
+      el.textContent = text; el.className = 'scanner-status' + (state ? ' ' + state : '');
     }
 
     function getActiveReticle() {
-      const id = scannerMode === 'pos-above' ? 'above-scanner-reticle' : 'modal-scanner-reticle';
-      return document.getElementById(id);
+      return document.getElementById(scannerMode === 'pos-above' ? 'above-scanner-reticle' : 'modal-scanner-reticle');
     }
 
     async function startCameraStream(video) {
       stopCameraStreamOnly();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setScannerStatus('Tu navegador no soporta acceso a cámara.', 'wait');
-        return;
+        setScannerStatus('Tu navegador no soporta acceso a cámara.', 'wait'); return;
       }
-
       try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: facingMode } },
-          audio: false
-        });
-        video.srcObject = cameraStream;
-        await video.play();
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facingMode } }, audio: false });
+        video.srcObject = cameraStream; await video.play();
         setScannerStatus('Apunta el código de barras dentro del recuadro...', '');
-
         if ('BarcodeDetector' in window) {
-          const detector = new BarcodeDetector({
-            formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'codabar', 'itf', 'qr_code']
-          });
+          const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'codabar', 'itf', 'qr_code'] });
           const loop = async () => {
             if (!cameraStream || !scannerMode) return;
             try {
               if (video.readyState >= 2) {
                 const barcodes = await detector.detect(video);
-                if (barcodes.length > 0 && barcodes[0].rawValue) {
-                  handleBarcodeDetected(barcodes[0].rawValue.trim());
-                }
+                if (barcodes.length > 0 && barcodes[0].rawValue) handleBarcodeDetected(barcodes[0].rawValue.trim());
               }
             } catch (err) {}
             scanRafId = requestAnimationFrame(loop);
@@ -2002,9 +1461,7 @@
         } else if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
           zxingReader = new window.ZXing.BrowserMultiFormatReader();
           zxingReader.decodeFromVideoElement(video, (result) => {
-            if (result && result.text) {
-              handleBarcodeDetected(result.text.trim());
-            }
+            if (result && result.text) handleBarcodeDetected(result.text.trim());
           });
         } else {
           setScannerStatus('Lector no disponible en este navegador.', 'wait');
@@ -2015,22 +1472,10 @@
     }
 
     function stopCameraStreamOnly() {
-      if (scanRafId) {
-        cancelAnimationFrame(scanRafId);
-        scanRafId = null;
-      }
-      if (zxingReader) {
-        try { zxingReader.reset(); } catch (e) {}
-        zxingReader = null;
-      }
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(t => t.stop());
-        cameraStream = null;
-      }
-      ['above-scanner-video', 'modal-scanner-video'].forEach(id => {
-        const v = document.getElementById(id);
-        if (v) v.srcObject = null;
-      });
+      if (scanRafId) { cancelAnimationFrame(scanRafId); scanRafId = null; }
+      if (zxingReader) { try { zxingReader.reset(); } catch (e) {} zxingReader = null; }
+      if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+      ['above-scanner-video', 'modal-scanner-video'].forEach(id => { const v = document.getElementById(id); if (v) v.srcObject = null; });
     }
 
     function stopScanner() {
@@ -2038,16 +1483,15 @@
       scannerMode = null;
       clearTimeout(cooldownTimer);
       stopCameraStreamOnly();
-
       document.getElementById('above-ticket-scanner')?.classList.remove('open');
       document.getElementById('scanner-modal')?.classList.remove('show');
-
       if (prevMode === 'pos-above' || prevMode === 'pos-modal') {
         const btn = document.getElementById('pos-scan-btn');
-        if (btn) {
-          btn.classList.remove('active-scan');
-          btn.innerHTML = '📷 <span class="hide-xs">Escáner</span>';
-        }
+        if (btn) { btn.classList.remove('active-scan'); btn.innerHTML = '📷 <span class="hide-xs">Escáner</span>'; }
+      }
+      if (prevMode === 'restock-modal' && reopenRestockAfterScan) {
+        reopenRestockAfterScan = false;
+        document.getElementById('restock-modal').classList.add('show');
       }
     }
 
@@ -2061,94 +1505,150 @@
     function handleBarcodeDetected(code) {
       if (!code || !scannerMode) return;
       const now = Date.now();
-
       if (code === lastScanCode && (now - lastScanTime) < SCAN_COOLDOWN_MS) return;
       if ((now - lastScanTime) < 600) return;
-
-      lastScanCode = code;
-      lastScanTime = now;
-
+      lastScanCode = code; lastScanTime = now;
       const reticle = getActiveReticle();
       if (reticle) reticle.classList.add('cooldown');
       clearTimeout(cooldownTimer);
       cooldownTimer = setTimeout(() => {
-        if (scannerMode) {
-          if (reticle) reticle.classList.remove('cooldown');
-          setScannerStatus('Listo para escanear el siguiente código...', '');
-        }
+        if (scannerMode) { if (reticle) reticle.classList.remove('cooldown'); setScannerStatus('Listo para escanear...', ''); }
       }, SCAN_COOLDOWN_MS);
+
+      if (scannerMode === 'restock-modal') {
+        playBeep('ok');
+        const prodId = parseInt(document.getElementById('restock-prod-id').value, 10);
+        const prod = products.find(p => p.id === prodId);
+        document.getElementById('restock-barcode').value = code;
+        const msgEl = document.getElementById('restock-barcode-msg');
+        if (prod && prod.barcode && prod.barcode.trim() !== code) {
+          msgEl.textContent = `Código escaneado distinto al registrado (${prod.barcode}). Se actualizará al guardar.`;
+          msgEl.style.color = '#b45309';
+        } else {
+          msgEl.textContent = `Código verificado: ${code}`;
+          msgEl.style.color = '#15803d';
+        }
+        stopScanner();
+        showToast(`Código escaneado: ${code}`);
+        return;
+      }
 
       if (scannerMode === 'stock-modal') {
         playBeep('ok');
         document.getElementById('prod-barcode').value = code;
         const existing = products.find(p => (p.barcode || '').trim() === code);
         stopScanner();
-        if (existing) {
-          showToast(`Producto encontrado: ${existing.name}`);
-          editProduct(existing.id);
-        } else {
-          showToast(`Código asignado: ${code}`);
-          document.getElementById('prod-name').focus();
-        }
+        if (existing) { showToast(`Producto encontrado: ${existing.name}`); editProduct(existing.id); }
+        else { showToast(`Código asignado: ${code}`); document.getElementById('prod-name').focus(); }
         return;
       }
 
       const prod = products.find(p => (p.barcode || '').trim() === code);
-      if (!prod) {
-        playBeep('error');
-        setScannerStatus(`Código ${code} no registrado en stock.`, 'wait');
-        showToast(`Código no encontrado: ${code}`);
-        return;
-      }
-
-      const added = addToCart(prod.id);
-      if (added) {
-        playBeep('ok');
-        setScannerStatus(`Agregado: ${prod.name} (${code})`, 'ok');
-        showToast(`+${prod.name} al ticket`);
-      } else {
-        playBeep('error');
-        setScannerStatus(`Sin stock de ${prod.name}`, 'wait');
-      }
+      if (!prod) { playBeep('error'); setScannerStatus(`Código ${code} no registrado.`, 'wait'); showToast(`No encontrado: ${code}`); return; }
+      if (addToCart(prod.id)) { playBeep('ok'); setScannerStatus(`Agregado: ${prod.name}`, 'ok'); showToast(`+${prod.name} al ticket`); }
+      else { playBeep('error'); setScannerStatus(`Sin stock de ${prod.name}`, 'wait'); }
     }
 
-    // Ventanas emergentes de pago
+    // Por caducar
+    function getExpiringProducts() {
+      return products
+        .map(p => ({ product: p, status: getExpiryStatus(p.expiry) }))
+        .filter(x => x.status && (x.status.state === 'expired' || x.status.state === 'soon'))
+        .sort((a, b) => a.status.diffDays - b.status.diffDays);
+    }
+
+    function updateExpiryBadge() {
+      const list = getExpiringProducts();
+      const el = document.getElementById('expiry-badge-count');
+      if (el) el.textContent = list.length;
+    }
+
+    function openExpiryModal() {
+      const list = getExpiringProducts();
+      const container = document.getElementById('expiry-list');
+      if (list.length === 0) {
+        container.innerHTML = `<div style="text-align:center; color:var(--muted); padding:24px;">No hay productos vencidos ni próximos a caducar.</div>`;
+      } else {
+        container.innerHTML = list.map(({ product, status }) => {
+          const pillClass = status.state === 'expired' ? 'expired' : 'exp-soon';
+          const unit = UNIT_LABELS[product.unit] || product.unit || 'pza';
+          return `
+            <div class="expiry-item">
+              <div>
+                <strong>${escapeHtml(product.name)}</strong>
+                <div style="font-size:0.8rem; color:var(--muted);">Stock: ${formatQty(product.stock)} ${unit}</div>
+                <span class="alert-pill ${pillClass}">${status.label}</span>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="closeExpiryModal(); openRestockModal(${product.id})">Resurtir</button>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('expiry-modal').classList.add('show');
+    }
+
+    function closeExpiryModal() { document.getElementById('expiry-modal').classList.remove('show'); }
+
+    // Resurtir
+    function openRestockModal(productId) {
+      const p = products.find(pr => pr.id === productId);
+      if (!p) return;
+      document.getElementById('restock-prod-id').value = p.id;
+      document.getElementById('restock-title').textContent = `📥 Resurtir: ${p.name}`;
+      document.getElementById('restock-barcode').value = p.barcode || '';
+      document.getElementById('restock-barcode-msg').textContent = p.barcode ? `Registrado: ${p.barcode}` : 'Sin código registrado';
+      document.getElementById('restock-barcode-msg').style.color = 'var(--muted)';
+      document.getElementById('restock-qty').value = '';
+      document.getElementById('restock-price').value = p.price;
+      document.getElementById('restock-expiry').value = p.expiry || '';
+      document.getElementById('restock-modal').classList.add('show');
+      setTimeout(() => document.getElementById('restock-qty').focus(), 80);
+    }
+
+    function closeRestockModal() { document.getElementById('restock-modal').classList.remove('show'); }
+
+    function confirmRestock(e) {
+      e.preventDefault();
+      const id = parseInt(document.getElementById('restock-prod-id').value, 10);
+      const p = products.find(pr => pr.id === id);
+      if (!p) return;
+      const addQty = parseFloat(document.getElementById('restock-qty').value);
+      const newPrice = parseFloat(document.getElementById('restock-price').value);
+      const newBarcode = document.getElementById('restock-barcode').value.trim();
+      const newExpiry = document.getElementById('restock-expiry').value;
+      if (isNaN(addQty) || addQty <= 0 || isNaN(newPrice) || newPrice < 0) return;
+
+      p.stock = Number((p.stock + addQty).toFixed(3));
+      p.price = newPrice;
+      if (newBarcode) p.barcode = newBarcode;
+      p.expiry = newExpiry;
+
+      persistProducts();
+      closeRestockModal();
+      renderStockTable();
+      renderPOS();
+      renderAllTicketUI();
+      playBeep('ok');
+      showToast(`Resurtido: +${formatQty(addQty)} ${p.unit} de ${p.name}`);
+    }
+
+    // Cobro
     function openPaymentModal() {
       const ticket = getActiveTicket();
-      if (!ticket || ticket.items.length === 0) {
-        showToast('Agrega al menos un producto al ticket');
-        return;
-      }
+      if (!ticket || ticket.items.length === 0) { showToast('Agrega al menos un producto al ticket'); return; }
       const total = getTicketTotal(ticket);
       document.getElementById('modal-pay-title').textContent = `💵 Cobrar: ${ticket.name}`;
       document.getElementById('modal-total-amount').textContent = formatMoney(total);
       const input = document.getElementById('modal-cash-input');
-      input.value = '';
-      updateModalChange();
+      input.value = ''; updateModalChange();
       document.getElementById('payment-modal').classList.add('show');
       setTimeout(() => input.focus(), 100);
     }
 
-    function closePaymentModal() {
-      document.getElementById('payment-modal').classList.remove('show');
-    }
-
-    function setExactCash() {
-      document.getElementById('modal-cash-input').value = getTicketTotal(getActiveTicket()).toFixed(2);
-      updateModalChange();
-    }
-
-    function setQuickCash(amount) {
-      document.getElementById('modal-cash-input').value = amount;
-      updateModalChange();
-    }
-
-    function clearModalCash() {
-      const input = document.getElementById('modal-cash-input');
-      input.value = '';
-      updateModalChange();
-      input.focus();
-    }
+    function closePaymentModal() { document.getElementById('payment-modal').classList.remove('show'); }
+    function setExactCash() { document.getElementById('modal-cash-input').value = getTicketTotal(getActiveTicket()).toFixed(2); updateModalChange(); }
+    function setQuickCash(amount) { document.getElementById('modal-cash-input').value = amount; updateModalChange(); }
+    function clearModalCash() { const i = document.getElementById('modal-cash-input'); i.value = ''; updateModalChange(); i.focus(); }
 
     function updateModalChange() {
       const total = getTicketTotal(getActiveTicket());
@@ -2158,28 +1658,11 @@
       const label = document.getElementById('modal-change-label');
       const amount = document.getElementById('modal-change-amount');
       const btn = document.getElementById('btn-finalize');
-
       box.classList.remove('ok', 'short');
-
-      if (raw === '' || isNaN(cash)) {
-        label.textContent = 'Cambio a entregar';
-        amount.textContent = '$0.00';
-        btn.disabled = true;
-        return;
-      }
-
+      if (raw === '' || isNaN(cash)) { label.textContent = 'Cambio a entregar'; amount.textContent = '$0.00'; btn.disabled = true; return; }
       const diff = Number((cash - total).toFixed(2));
-      if (diff >= 0) {
-        box.classList.add('ok');
-        label.textContent = 'Cambio a entregar';
-        amount.textContent = formatMoney(diff);
-        btn.disabled = false;
-      } else {
-        box.classList.add('short');
-        label.textContent = 'Falta por pagar';
-        amount.textContent = formatMoney(Math.abs(diff));
-        btn.disabled = true;
-      }
+      if (diff >= 0) { box.classList.add('ok'); label.textContent = 'Cambio a entregar'; amount.textContent = formatMoney(diff); btn.disabled = false; }
+      else { box.classList.add('short'); label.textContent = 'Falta por pagar'; amount.textContent = formatMoney(Math.abs(diff)); btn.disabled = true; }
     }
 
     function finalizeTransaction() {
@@ -2187,71 +1670,58 @@
       if (!ticket) return;
       const total = getTicketTotal(ticket);
       const paid = parseFloat(document.getElementById('modal-cash-input').value);
-      if (isNaN(paid) || paid < total) {
-        showToast('Ingresa un monto igual o mayor al total');
-        return;
-      }
-
+      if (isNaN(paid) || paid < total) { showToast('Ingresa un monto igual o mayor al total'); return; }
       const change = Number((paid - total).toFixed(2));
-
-      ticket.items.forEach(item => {
-        const p = products.find(pr => pr.id === item.productId);
-        if (p) p.stock = Math.max(0, Number((p.stock - item.qty).toFixed(3)));
-      });
-
+      ticket.items.forEach(item => { const p = products.find(pr => pr.id === item.productId); if (p) p.stock = Math.max(0, Number((p.stock - item.qty).toFixed(3))); });
       persistProducts();
-
-      if (tickets.length > 1) {
-        tickets = tickets.filter(t => t.id !== ticket.id);
-        activeTicketId = tickets[0].id;
-      } else {
-        ticket.items = [];
-      }
-
-      renderAllTicketUI();
-      renderPOS();
-      closePaymentModal();
-      toggleMobileTicket(false);
-
+      if (tickets.length > 1) { tickets = tickets.filter(t => t.id !== ticket.id); activeTicketId = tickets[0].id; }
+      else ticket.items = [];
+      renderAllTicketUI(); renderPOS(); closePaymentModal(); toggleMobileTicket(false);
       playBeep('sale');
-
       document.getElementById('done-total').textContent = formatMoney(total);
       document.getElementById('done-paid').textContent = formatMoney(paid);
       document.getElementById('done-change').textContent = formatMoney(change);
       document.getElementById('success-modal').classList.add('show');
     }
 
-    function closeSuccessModal() {
-      document.getElementById('success-modal').classList.remove('show');
-    }
+    function closeSuccessModal() { document.getElementById('success-modal').classList.remove('show'); }
 
-    // CRUD de Stock
+    // CRUD Stock
     function renderStockTable() {
+      updateExpiryBadge();
       const tbody = document.getElementById('stock-tbody');
       const q = document.getElementById('stock-search').value.toLowerCase().trim();
-      const filtered = products.filter(p =>
-        p.name.toLowerCase().includes(q) ||
-        (p.barcode || '').toLowerCase().includes(q)
-      );
-
+      const filtered = products.filter(p => p.name.toLowerCase().includes(q) || (p.barcode || '').toLowerCase().includes(q));
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:24px;">No hay productos registrados.</td></tr>`;
         return;
       }
-
       tbody.innerHTML = filtered.map(p => {
         const unit = UNIT_LABELS[p.unit] || p.unit || 'pza';
-        const badgeClass = p.stock <= 0 ? 'zero' : (p.stock <= 3 ? 'low' : '');
+        const badgeClass = p.stock <= 0 ? 'zero' : (p.stock <= LOW_STOCK_THRESHOLD ? 'low' : '');
+        const lowAlert = p.stock <= 0
+          ? `<div class="alert-pill expired">⚠️ Agotado</div>`
+          : (p.stock <= LOW_STOCK_THRESHOLD ? `<div class="alert-pill low-stock">⚠️ Próximo a terminarse</div>` : '');
+        const exp = getExpiryStatus(p.expiry);
+        const expAlert = exp && (exp.state === 'expired' || exp.state === 'soon')
+          ? `<div class="alert-pill ${exp.state === 'expired' ? 'expired' : 'exp-soon'}">⏳ ${exp.label}</div>`
+          : '';
         return `
           <tr>
             <td>
               <strong>${escapeHtml(p.name)}</strong>
               ${p.barcode ? `<div class="product-barcode"># ${escapeHtml(p.barcode)}</div>` : ''}
+              ${p.expiry ? `<div style="font-size:0.75rem; color:var(--muted);">Cad: ${escapeHtml(p.expiry)}</div>` : ''}
             </td>
             <td>${formatMoney(p.price)} / ${unit}</td>
-            <td><span class="stock-badge ${badgeClass}">${formatQty(p.stock)} ${unit}</span></td>
+            <td>
+              <span class="stock-badge ${badgeClass}">${formatQty(p.stock)} ${unit}</span>
+              ${lowAlert}
+              ${expAlert}
+            </td>
             <td>
               <div class="td-actions">
+                <button type="button" class="btn btn-success btn-sm" onclick="openRestockModal(${p.id})">Resurtir</button>
                 <button type="button" class="btn btn-secondary btn-sm" onclick="editProduct(${p.id})">Editar</button>
                 <button type="button" class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Eliminar</button>
               </div>
@@ -2269,33 +1739,18 @@
       const price = parseFloat(document.getElementById('prod-price').value);
       const unit = document.getElementById('prod-unit').value;
       const stock = parseFloat(document.getElementById('prod-stock').value);
+      const expiry = document.getElementById('prod-expiry').value;
       const icon = document.getElementById('prod-icon').value.trim() || '📦';
-
       if (!name || isNaN(price) || isNaN(stock)) return;
-
       if (idVal) {
-        const id = parseInt(idVal, 10);
-        const prod = products.find(p => p.id === id);
-        if (prod) {
-          prod.barcode = barcode;
-          prod.name = name;
-          prod.price = price;
-          prod.unit = unit;
-          prod.stock = Number(stock.toFixed(3));
-          prod.icon = icon;
-          showToast('Producto actualizado');
-        }
+        const prod = products.find(p => p.id === parseInt(idVal, 10));
+        if (prod) { Object.assign(prod, { barcode, name, price, unit, stock: Number(stock.toFixed(3)), expiry, icon }); showToast('Producto actualizado'); }
       } else {
         const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
-        products.push({ id: newId, barcode, name, price, unit, stock: Number(stock.toFixed(3)), icon });
+        products.push({ id: newId, barcode, name, price, unit, stock: Number(stock.toFixed(3)), expiry, icon });
         showToast('Producto agregado al stock');
       }
-
-      persistProducts();
-      resetForm();
-      renderStockTable();
-      renderPOS();
-      renderAllTicketUI();
+      persistProducts(); resetForm(); renderStockTable(); renderPOS(); renderAllTicketUI();
     }
 
     function editProduct(id) {
@@ -2307,6 +1762,7 @@
       document.getElementById('prod-price').value = p.price;
       document.getElementById('prod-unit').value = p.unit || 'pza';
       document.getElementById('prod-stock').value = p.stock;
+      document.getElementById('prod-expiry').value = p.expiry || '';
       document.getElementById('prod-icon').value = p.icon || '';
       document.getElementById('form-title').textContent = '✏️ Editar producto';
       document.getElementById('btn-save-prod').textContent = 'Actualizar';
@@ -2316,16 +1772,10 @@
 
     function deleteProduct(id) {
       const p = products.find(pr => pr.id === id);
-      if (!p) return;
-      if (!confirm(`¿Eliminar "${p.name}" del stock?`)) return;
+      if (!p || !confirm(`¿Eliminar "${p.name}" del stock?`)) return;
       products = products.filter(pr => pr.id !== id);
-      tickets.forEach(tk => {
-        tk.items = tk.items.filter(c => c.productId !== id);
-      });
-      persistProducts();
-      renderStockTable();
-      renderPOS();
-      renderAllTicketUI();
+      tickets.forEach(tk => { tk.items = tk.items.filter(c => c.productId !== id); });
+      persistProducts(); renderStockTable(); renderPOS(); renderAllTicketUI();
       showToast('Producto eliminado');
     }
 
@@ -2338,15 +1788,12 @@
     }
 
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     renderAllTicketUI();
     renderPOS();
+    updateExpiryBadge();
   </script>
 </body>
 </html>
