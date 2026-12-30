@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Punto de Venta</title>
+  <title>POS</title>
   <style>
     :root {
       --bg: #f3f4f6;
@@ -37,7 +37,7 @@
       flex-direction: column;
     }
 
-    /* Header y Navegación Superior Fija */
+    /* Header y Navegación Superior Fija (PC / Tablet) */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -53,20 +53,13 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
 
-    .brand {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
     .header-right {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      width: 100%;
+      justify-content: space-between;
     }
 
     .tabs {
@@ -75,13 +68,13 @@
     }
 
     .tab-btn {
-      padding: 8px 13px;
+      padding: 8px 14px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.88rem;
+      font-weight: 700;
+      font-size: 0.9rem;
       cursor: pointer;
       transition: 0.2s;
     }
@@ -92,7 +85,7 @@
       border-color: var(--primary);
     }
 
-    /* Botón de Carrito / Ticket en la parte superior */
+    /* Botón de Carrito / Ticket en PC/Tablet chica */
     .top-cart-btn {
       display: none;
       align-items: center;
@@ -134,6 +127,59 @@
       align-items: center;
       justify-content: center;
       font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    /* Menú inferior tipo botones (solo celulares) */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      gap: 8px;
+      z-index: 60;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .bottom-nav-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .bottom-nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .bottom-nav-btn.ticket-btn {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: var(--primary);
+    }
+
+    .bottom-nav-btn.ticket-btn.pulse {
+      animation: cartPulse 0.3s ease;
+    }
+
+    .bottom-ticket-meta {
+      font-size: 0.72rem;
       font-weight: 800;
     }
 
@@ -991,7 +1037,7 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Tablet (641px - 960px): Carrito desplegable arriba, escáner arriba del ticket */
+    /* Tablet (641px - 960px) */
     @media (max-width: 960px) {
       .pos-layout,
       .stock-layout {
@@ -1027,14 +1073,26 @@
       }
     }
 
-    /* Celular (<= 640px): Escáner de Caja en ventana emergente */
+    /* Celular (<= 640px): Menú inferior de botones, sin header superior */
     @media (max-width: 640px) {
+      header,
+      .top-cart-btn,
       .above-ticket-scanner {
         display: none !important;
       }
 
-      header {
-        padding: 10px 12px;
+      .bottom-nav {
+        display: flex;
+      }
+
+      .view {
+        padding: 12px 12px 86px;
+      }
+
+      .right-column {
+        top: 12px;
+        bottom: 78px;
+        max-height: calc(100vh - 96px);
       }
 
       .scan-btn span.hide-xs {
@@ -1058,6 +1116,10 @@
       .form-row {
         grid-template-columns: 1fr;
       }
+
+      .toast {
+        top: 16px;
+      }
     }
   </style>
   <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
@@ -1065,12 +1127,10 @@
 <body class="pos-active">
 
   <header>
-    <div class="brand">🛒 Punto de Venta</div>
-
     <div class="header-right">
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('pos', this)">Caja</button>
-        <button class="tab-btn" onclick="switchTab('stock', this)">Stock</button>
+        <button id="top-tab-pos" class="tab-btn active" onclick="switchTab('pos')">Caja</button>
+        <button id="top-tab-stock" class="tab-btn" onclick="switchTab('stock')">Stock</button>
       </div>
 
       <button id="top-cart-btn" class="top-cart-btn" onclick="toggleMobileTicket()">
@@ -1087,7 +1147,7 @@
       <section>
         <div class="controls-bar">
           <input type="text" id="pos-search" placeholder="🔍 Buscar por nombre o código..." oninput="renderPOS()" />
-          <button type="button" id="pos-scan-btn" class="scan-btn" onclick="togglePOS惯Scanner()">
+          <button type="button" id="pos-scan-btn" class="scan-btn" onclick="togglePOSScanner()">
             📷 <span class="hide-xs">Escáner</span>
           </button>
         </div>
@@ -1324,6 +1384,22 @@
     </div>
   </main>
 
+  <!-- Barra inferior fija en celulares -->
+  <nav class="bottom-nav" aria-label="Navegación inferior">
+    <button id="nav-pos" class="bottom-nav-btn active" onclick="switchTab('pos')">
+      <span>🛒</span>
+      <span>Caja</span>
+    </button>
+    <button id="nav-stock" class="bottom-nav-btn" onclick="switchTab('stock')">
+      <span>📦</span>
+      <span>Stock</span>
+    </button>
+    <button id="nav-ticket" class="bottom-nav-btn ticket-btn" onclick="toggleMobileTicket()">
+      <span>🧾 Ticket (<span id="bottom-cart-count">0</span>)</span>
+      <span id="bottom-cart-total" class="bottom-ticket-meta">$0.00</span>
+    </button>
+  </nav>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -1347,6 +1423,7 @@
     let nextTicketSeq = 2;
     let tickets = [{ id: 1, name: 'Cliente 1', items: [] }];
     let activeTicketId = 1;
+    let currentTab = 'pos';
 
     // Estado del lector de cámara
     let scannerMode = null; // null | 'pos-above' | 'pos-modal' | 'stock-modal'
@@ -1360,9 +1437,10 @@
     let audioCtx = null;
 
     // Respaldo de audio WAV corto (por si Web Audio queda bloqueado en algún móvil)
-    function buildBeepWav(freq, durationMs) {
+    function buildBeepWav(notes) {
       const sampleRate = 8000;
-      const samples = Math.floor((sampleRate * durationMs) / 1000);
+      const totalMs = notes.reduce((s, n) => s + n.ms, 0);
+      const samples = Math.floor((sampleRate * totalMs) / 1000);
       const buffer = new ArrayBuffer(44 + samples);
       const view = new DataView(buffer);
       const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
@@ -1379,10 +1457,15 @@
       view.setUint16(34, 8, true);
       writeStr(36, 'data');
       view.setUint32(40, samples, true);
-      for (let i = 0; i < samples; i++) {
-        const env = 1 - i / samples;
-        const val = Math.sin((2 * Math.PI * freq * i) / sampleRate) * 110 * env;
-        view.setUint8(44 + i, 128 + val);
+
+      let idx = 0;
+      for (const n of notes) {
+        const count = Math.floor((sampleRate * n.ms) / 1000);
+        for (let i = 0; i < count && idx < samples; i++, idx++) {
+          const env = 1 - i / count;
+          const val = Math.sin((2 * Math.PI * n.freq * i) / sampleRate) * 110 * env;
+          view.setUint8(44 + idx, 128 + val);
+        }
       }
       let bin = '';
       const bytes = new Uint8Array(buffer);
@@ -1390,10 +1473,14 @@
       return 'data:audio/wav;base64,' + btoa(bin);
     }
 
-    const okAudio = new Audio(buildBeepWav(1180, 130));
-    const errAudio = new Audio(buildBeepWav(260, 220));
-    okAudio.volume = 1;
-    errAudio.volume = 1;
+    const okAudio = new Audio(buildBeepWav([{ freq: 1180, ms: 65 }, { freq: 1560, ms: 90 }]));
+    const errAudio = new Audio(buildBeepWav([{ freq: 260, ms: 220 }]));
+    const saleAudio = new Audio(buildBeepWav([
+      { freq: 784, ms: 80 },
+      { freq: 1046.5, ms: 80 },
+      { freq: 1318.5, ms: 160 }
+    ]));
+    [okAudio, errAudio, saleAudio].forEach(a => { a.volume = 1; });
 
     function unlockAudio() {
       try {
@@ -1413,12 +1500,11 @@
       try {
         if (audioCtx && audioCtx.state === 'running') {
           const now = audioCtx.currentTime;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-
           if (type === 'error') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
             osc.type = 'sawtooth';
             osc.frequency.setValueAtTime(260, now);
             gain.gain.setValueAtTime(0.01, now);
@@ -1426,7 +1512,27 @@
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
             osc.start(now);
             osc.stop(now + 0.25);
+          } else if (type === 'sale') {
+            const freqs = [784, 1046.5, 1318.5];
+            freqs.forEach((f, i) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.type = 'triangle';
+              const start = now + i * 0.085;
+              osc.frequency.setValueAtTime(f, start);
+              gain.gain.setValueAtTime(0.01, start);
+              gain.gain.exponentialRampToValueAtTime(0.32, start + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+              osc.start(start);
+              osc.stop(start + 0.23);
+            });
           } else {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
             osc.type = 'triangle';
             osc.frequency.setValueAtTime(1180, now);
             osc.frequency.setValueAtTime(1560, now + 0.06);
@@ -1442,7 +1548,7 @@
 
       if (!playedWebAudio) {
         try {
-          const el = type === 'error' ? errAudio : okAudio;
+          const el = type === 'error' ? errAudio : (type === 'sale' ? saleAudio : okAudio);
           el.currentTime = 0;
           el.play().catch(() => {});
         } catch (e) {}
@@ -1533,12 +1639,16 @@
       t._timer = setTimeout(() => t.classList.remove('show'), 2300);
     }
 
-    function switchTab(tab, btn) {
+    function switchTab(tab) {
       stopScanner();
+      currentTab = tab;
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('view-' + tab).classList.add('active');
-      btn.classList.add('active');
+
+      document.getElementById('top-tab-pos').classList.toggle('active', tab === 'pos');
+      document.getElementById('top-tab-stock').classList.toggle('active', tab === 'stock');
+      document.getElementById('nav-pos').classList.toggle('active', tab === 'pos');
+      document.getElementById('nav-stock').classList.toggle('active', tab === 'stock');
 
       if (tab === 'pos') {
         document.body.classList.add('pos-active');
@@ -1551,6 +1661,9 @@
     }
 
     function toggleMobileTicket(forceState) {
+      if (currentTab !== 'pos') {
+        switchTab('pos');
+      }
       const col = document.getElementById('right-column');
       const backdrop = document.getElementById('ticket-backdrop');
       const shouldOpen = typeof forceState === 'boolean' ? forceState : !col.classList.contains('open');
@@ -1559,10 +1672,13 @@
     }
 
     function pulseTopCart() {
-      const btn = document.getElementById('top-cart-btn');
-      btn.classList.remove('pulse');
-      void btn.offsetWidth;
-      btn.classList.add('pulse');
+      ['top-cart-btn', 'nav-ticket'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.classList.remove('pulse');
+        void btn.offsetWidth;
+        btn.classList.add('pulse');
+      });
     }
 
     function renderVisual(icon) {
@@ -1736,6 +1852,8 @@
       const totalEl = document.getElementById('ticket-total');
       const topCountEl = document.getElementById('top-cart-count');
       const topTotalEl = document.getElementById('top-cart-total');
+      const botCountEl = document.getElementById('bottom-cart-count');
+      const botTotalEl = document.getElementById('bottom-cart-total');
 
       const lineCount = ticket ? ticket.items.length : 0;
       const totalAmount = formatMoney(getTicketTotal(ticket));
@@ -1745,6 +1863,8 @@
       totalEl.textContent = totalAmount;
       topCountEl.textContent = lineCount;
       topTotalEl.textContent = totalAmount;
+      botCountEl.textContent = lineCount;
+      botTotalEl.textContent = totalAmount;
 
       if (!ticket || ticket.items.length === 0) {
         container.innerHTML = `<div class="ticket-empty">Toca un producto o activa el escáner.</div>`;
@@ -1809,9 +1929,6 @@
         await startCameraStream(document.getElementById('above-scanner-video'));
       }
     }
-
-    // Alias por si se invoca desde el botón
-    function togglePOS惯Scanner() { return togglePOSScanner(); }
 
     async function openStockScanner() {
       unlockAudio();
@@ -2083,6 +2200,8 @@
       renderPOS();
       closePaymentModal();
       toggleMobileTicket(false);
+
+      playBeep('sale');
 
       document.getElementById('done-total').textContent = formatMoney(total);
       document.getElementById('done-paid').textContent = formatMoney(paid);
