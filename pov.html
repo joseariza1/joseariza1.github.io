@@ -162,7 +162,7 @@
     .controls-bar {
       display: flex;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .controls-bar input {
@@ -182,6 +182,7 @@
 
     .scan-btn {
       padding: 0 14px;
+      min-height: 42px;
       border: none;
       border-radius: 10px;
       background: #111827;
@@ -198,6 +199,117 @@
 
     .scan-btn:hover {
       background: #1f2937;
+    }
+
+    .scan-btn.active-scan {
+      background: var(--danger);
+    }
+
+    /* Escáner integrado en Caja (sin modal) */
+    .inline-scanner-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .inline-scanner-panel.open {
+      display: block;
+    }
+
+    .inline-scanner-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .inline-scanner-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inline-scanner-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .inline-scanner-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 340px) 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .scanner-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #0f172a;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .scanner-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .scanner-reticle {
+      position: absolute;
+      inset: 18% 10%;
+      border: 2px solid rgba(34, 197, 94, 0.92);
+      border-radius: 10px;
+      box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .scanner-reticle.cooldown {
+      border-color: #f59e0b;
+    }
+
+    .scanner-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scanner-status {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+    }
+
+    .scanner-status.ok {
+      color: #166534;
+      background: #dcfce7;
+      border-color: #86efac;
+    }
+
+    .scanner-status.wait {
+      color: #92400e;
+      background: #fef3c7;
+      border-color: #fcd34d;
+    }
+
+    .scanner-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
     }
 
     /* Cuadrícula de Productos */
@@ -577,13 +689,13 @@
     }
 
     .btn {
-      padding: 11px 14px;
+      padding: 10px 14px;
       border: none;
       border-radius: 8px;
       font-weight: 700;
       cursor: pointer;
       transition: 0.15s;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     .btn:disabled {
@@ -661,52 +773,6 @@
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-    }
-
-    .scanner-box {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #0f172a;
-      border-radius: 12px;
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-
-    .scanner-box video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .scanner-reticle {
-      position: absolute;
-      inset: 18% 10%;
-      border: 2px solid rgba(34, 197, 94, 0.9);
-      border-radius: 10px;
-      box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35);
-      pointer-events: none;
-    }
-
-    .scanner-reticle.cooldown {
-      border-color: #f59e0b;
-    }
-
-    .scanner-status {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--muted);
-      text-align: center;
-      min-height: 24px;
-      margin-bottom: 10px;
-    }
-
-    .scanner-status.ok {
-      color: var(--success);
-    }
-
-    .scanner-status.wait {
-      color: #b45309;
     }
 
     .modal-total-box {
@@ -937,10 +1003,11 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Adaptación a Tablet y Celular: Carrito fijo arriba */
+    /* Adaptación a Tablet y Celular */
     @media (max-width: 960px) {
       .pos-layout,
-      .stock-layout {
+      .stock-layout,
+      .inline-scanner-grid {
         grid-template-columns: 1fr;
       }
 
@@ -1003,7 +1070,6 @@
       }
     }
   </style>
-  <!-- Respaldo ZXing para navegadores sin BarcodeDetector nativo -->
   <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 </head>
 <body class="pos-active">
@@ -1031,10 +1097,32 @@
       <section>
         <div class="controls-bar">
           <input type="text" id="pos-search" placeholder="🔍 Buscar por nombre o código..." oninput="renderPOS()" />
-          <button type="button" class="scan-btn" onclick="openScanner('pos')">
-            📷 <span class="hide-xs">Escanear</span>
+          <button type="button" id="pos-scan-btn" class="scan-btn" onclick="toggleInlineScanner()">
+            📷 <span class="hide-xs">Escáner</span>
           </button>
         </div>
+
+        <!-- Escáner integrado en la misma pantalla de Caja (sin modal) -->
+        <div id="inline-scanner-panel" class="inline-scanner-panel">
+          <div class="inline-scanner-top">
+            <div class="inline-scanner-title">📷 Escáner en vivo</div>
+            <div class="inline-scanner-controls">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="switchCamera()">Cambiar cámara</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="stopScanner()">Apagar</button>
+            </div>
+          </div>
+          <div class="inline-scanner-grid">
+            <div class="scanner-box">
+              <video id="pos-scanner-video" autoplay playsinline muted></video>
+              <div id="pos-scanner-reticle" class="scanner-reticle"></div>
+            </div>
+            <div class="scanner-meta">
+              <div id="pos-scanner-status" class="scanner-status">Apunta el código de barras dentro del recuadro...</div>
+              <div class="scanner-hint">Pausa automática de 1.5 s entre lecturas para evitar cobros dobles. Sonido activado al detectar.</div>
+            </div>
+          </div>
+        </div>
+
         <div id="products-grid" class="products-grid"></div>
       </section>
 
@@ -1052,7 +1140,7 @@
         <div id="tickets-bar" class="tickets-bar"></div>
 
         <div id="ticket-items" class="ticket-items">
-          <div class="ticket-empty">Toca un producto o escanea su código de barras.</div>
+          <div class="ticket-empty">Toca un producto o activa el escáner.</div>
         </div>
 
         <div class="ticket-summary">
@@ -1070,24 +1158,24 @@
     </div>
   </main>
 
-  <!-- MODAL LECTOR DE CÓDIGO DE BARRAS POR CÁMARA -->
-  <div id="scanner-modal" class="modal-overlay" onclick="if(event.target === this) closeScanner()">
+  <!-- MODAL LECTOR SOLO PARA STOCK -->
+  <div id="stock-scanner-modal" class="modal-overlay" onclick="if(event.target === this) stopScanner()">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="scanner-title">📷 Escanear código de barras</h3>
-        <button class="modal-close" onclick="closeScanner()">✕</button>
+        <h3>📷 Escanear código para Stock</h3>
+        <button class="modal-close" onclick="stopScanner()">✕</button>
       </div>
 
-      <div class="scanner-box">
-        <video id="scanner-video" autoplay playsinline muted></video>
-        <div id="scanner-reticle" class="scanner-reticle"></div>
+      <div class="scanner-box" style="margin-bottom:10px;">
+        <video id="stock-scanner-video" autoplay playsinline muted></video>
+        <div id="stock-scanner-reticle" class="scanner-reticle"></div>
       </div>
 
-      <div id="scanner-status" class="scanner-status">Iniciando cámara...</div>
+      <div id="stock-scanner-status" class="scanner-status" style="margin-bottom:12px;">Iniciando cámara...</div>
 
       <div style="display:flex; gap:8px;">
         <button type="button" class="btn btn-secondary" style="flex:1;" onclick="switchCamera()">Cambiar cámara</button>
-        <button type="button" class="btn btn-danger" style="flex:1;" onclick="closeScanner()">Cerrar</button>
+        <button type="button" class="btn btn-danger" style="flex:1;" onclick="stopScanner()">Cerrar</button>
       </div>
     </div>
   </div>
@@ -1181,7 +1269,7 @@
             <label for="prod-barcode">Código de barras</label>
             <div class="input-with-btn">
               <input type="text" id="prod-barcode" placeholder="Ej. 7501055300074" />
-              <button type="button" class="scan-btn" title="Escanear código" onclick="openScanner('stock')">📷</button>
+              <button type="button" class="scan-btn" title="Escanear código" onclick="openStockScanner()">📷</button>
             </div>
           </div>
 
@@ -1253,7 +1341,7 @@
 
   <script>
     const STORAGE_KEY = 'pos_productos_v3';
-    const SCAN_COOLDOWN_MS = 1500; // Retraso anti-rebote entre lecturas
+    const SCAN_COOLDOWN_MS = 1500;
 
     const DEFAULT_PRODUCTS = [
       { id: 1, barcode: '7501000000011', name: 'Agua Natural', price: 15, stock: 24, unit: 'pza', icon: '💧' },
@@ -1274,7 +1362,7 @@
     let activeTicketId = 1;
 
     // Estado del lector de cámara
-    let scannerMode = null; // 'pos' | 'stock'
+    let scannerMode = null; // null | 'pos' | 'stock'
     let cameraStream = null;
     let facingMode = 'environment';
     let scanRafId = null;
@@ -1282,6 +1370,34 @@
     let lastScanCode = '';
     let lastScanTime = 0;
     let cooldownTimer = null;
+    let audioCtx = null;
+
+    // Sonido de confirmación con Web Audio API
+    function playBeep(type) {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+          osc.stop(audioCtx.currentTime + 0.18);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1046.5, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+          osc.stop(audioCtx.currentTime + 0.11);
+        }
+      } catch (e) {}
+    }
 
     function getActiveTicket() {
       let t = tickets.find(tk => tk.id === activeTicketId);
@@ -1364,7 +1480,7 @@
     }
 
     function switchTab(tab, btn) {
-      closeScanner();
+      stopScanner();
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('view-' + tab).classList.add('active');
@@ -1577,7 +1693,7 @@
       topTotalEl.textContent = totalAmount;
 
       if (!ticket || ticket.items.length === 0) {
-        container.innerHTML = `<div class="ticket-empty">Toca un producto o escanea su código de barras.</div>`;
+        container.innerHTML = `<div class="ticket-empty">Toca un producto o activa el escáner.</div>`;
         return;
       }
 
@@ -1609,33 +1725,52 @@
       }).join('');
     }
 
-    // Lector de Código de Barras con retraso anti-rebote
-    async function openScanner(mode) {
-      scannerMode = mode;
+    // Escáner en misma pantalla (Caja) y modal (Stock)
+    async function toggleInlineScanner() {
+      if (scannerMode === 'pos') {
+        stopScanner();
+      } else {
+        stopScanner();
+        scannerMode = 'pos';
+        lastScanCode = '';
+        lastScanTime = 0;
+        document.getElementById('inline-scanner-panel').classList.add('open');
+        const btn = document.getElementById('pos-scan-btn');
+        btn.classList.add('active-scan');
+        btn.innerHTML = '⏹ <span class="hide-xs">Apagar</span>';
+        setScannerStatus('Solicitando acceso a la cámara...', '');
+        document.getElementById('pos-scanner-reticle').classList.remove('cooldown');
+        await startCameraStream(document.getElementById('pos-scanner-video'));
+      }
+    }
+
+    async function openStockScanner() {
+      stopScanner();
+      scannerMode = 'stock';
       lastScanCode = '';
       lastScanTime = 0;
-
-      document.getElementById('scanner-title').textContent =
-        mode === 'stock' ? '📷 Escanear código para Stock' : '📷 Escanear producto para Caja';
       setScannerStatus('Solicitando acceso a la cámara...', '');
-      document.getElementById('scanner-reticle').classList.remove('cooldown');
-      document.getElementById('scanner-modal').classList.add('show');
-
-      await startCameraStream();
+      document.getElementById('stock-scanner-reticle').classList.remove('cooldown');
+      document.getElementById('stock-scanner-modal').classList.add('show');
+      await startCameraStream(document.getElementById('stock-scanner-video'));
     }
 
     function setScannerStatus(text, state) {
-      const el = document.getElementById('scanner-status');
+      const id = scannerMode === 'stock' ? 'stock-scanner-status' : 'pos-scanner-status';
+      const el = document.getElementById(id);
+      if (!el) return;
       el.textContent = text;
       el.className = 'scanner-status' + (state ? ' ' + state : '');
     }
 
-    async function startCameraStream() {
-      stopCameraStream();
-      const video = document.getElementById('scanner-video');
+    function getActiveReticle() {
+      return document.getElementById(scannerMode === 'stock' ? 'stock-scanner-reticle' : 'pos-scanner-reticle');
+    }
 
+    async function startCameraStream(video) {
+      stopCameraStreamOnly();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setScannerStatus('Tu navegador no soporta acceso a cámara.', '');
+        setScannerStatus('Tu navegador no soporta acceso a cámara.', 'wait');
         return;
       }
 
@@ -1666,21 +1801,21 @@
           };
           scanRafId = requestAnimationFrame(loop);
         } else if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
-          zxingReader = new ZXing.BrowserMultiFormatReader();
+          zxingReader = new window.ZXing.BrowserMultiFormatReader();
           zxingReader.decodeFromVideoElement(video, (result) => {
             if (result && result.text) {
               handleBarcodeDetected(result.text.trim());
             }
           });
         } else {
-          setScannerStatus('Lector no disponible en este navegador.', '');
+          setScannerStatus('Lector no disponible en este navegador.', 'wait');
         }
       } catch (err) {
-        setScannerStatus('No se pudo abrir la cámara. Revisa permisos o usa HTTPS/localhost.', '');
+        setScannerStatus('No se pudo abrir la cámara. Revisa permisos o usa HTTPS/localhost.', 'wait');
       }
     }
 
-    function stopCameraStream() {
+    function stopCameraStreamOnly() {
       if (scanRafId) {
         cancelAnimationFrame(scanRafId);
         scanRafId = null;
@@ -1693,67 +1828,73 @@
         cameraStream.getTracks().forEach(t => t.stop());
         cameraStream = null;
       }
-      const video = document.getElementById('scanner-video');
-      if (video) video.srcObject = null;
+      ['pos-scanner-video', 'stock-scanner-video'].forEach(id => {
+        const v = document.getElementById(id);
+        if (v) v.srcObject = null;
+      });
     }
 
-    function closeScanner() {
+    function stopScanner() {
+      const prevMode = scannerMode;
       scannerMode = null;
       clearTimeout(cooldownTimer);
-      stopCameraStream();
-      document.getElementById('scanner-modal').classList.remove('show');
+      stopCameraStreamOnly();
+
+      if (prevMode === 'pos') {
+        document.getElementById('inline-scanner-panel').classList.remove('open');
+        const btn = document.getElementById('pos-scan-btn');
+        btn.classList.remove('active-scan');
+        btn.innerHTML = '📷 <span class="hide-xs">Escáner</span>';
+      } else if (prevMode === 'stock') {
+        document.getElementById('stock-scanner-modal').classList.remove('show');
+      }
     }
 
     async function switchCamera() {
+      if (!scannerMode) return;
       facingMode = facingMode === 'environment' ? 'user' : 'environment';
-      await startCameraStream();
+      const video = document.getElementById(scannerMode === 'stock' ? 'stock-scanner-video' : 'pos-scanner-video');
+      await startCameraStream(video);
     }
 
     function handleBarcodeDetected(code) {
       if (!code || !scannerMode) return;
       const now = Date.now();
 
-      // Retraso entre lecturas para evitar cobros o duplicados accidentales
-      if (code === lastScanCode && (now - lastScanTime) < SCAN_COOLDOWN_MS) {
-        return;
-      }
-      if ((now - lastScanTime) < 600) {
-        return;
-      }
+      if (code === lastScanCode && (now - lastScanTime) < SCAN_COOLDOWN_MS) return;
+      if ((now - lastScanTime) < 600) return;
 
       lastScanCode = code;
       lastScanTime = now;
 
-      const reticle = document.getElementById('scanner-reticle');
-      reticle.classList.add('cooldown');
+      const reticle = getActiveReticle();
+      if (reticle) reticle.classList.add('cooldown');
       clearTimeout(cooldownTimer);
       cooldownTimer = setTimeout(() => {
         if (scannerMode) {
-          reticle.classList.remove('cooldown');
+          if (reticle) reticle.classList.remove('cooldown');
           setScannerStatus('Listo para escanear el siguiente código...', '');
         }
       }, SCAN_COOLDOWN_MS);
 
       if (scannerMode === 'stock') {
+        playBeep('ok');
         document.getElementById('prod-barcode').value = code;
         const existing = products.find(p => (p.barcode || '').trim() === code);
+        stopScanner();
         if (existing) {
-          setScannerStatus(`Código ${code} ya existe (${existing.name}). Cargado para editar.`, 'ok');
           showToast(`Producto encontrado: ${existing.name}`);
-          closeScanner();
           editProduct(existing.id);
         } else {
-          setScannerStatus(`Código ${code} asignado. Espera ${(SCAN_COOLDOWN_MS / 1000).toFixed(1)}s...`, 'wait');
           showToast(`Código asignado: ${code}`);
-          closeScanner();
           document.getElementById('prod-name').focus();
         }
         return;
       }
 
-      // Modo Caja ('pos')
       const prod = products.find(p => (p.barcode || '').trim() === code);
       if (!prod) {
+        playBeep('error');
         setScannerStatus(`Código ${code} no registrado en stock.`, 'wait');
         showToast(`Código no encontrado: ${code}`);
         return;
@@ -1761,9 +1902,11 @@
 
       const added = addToCart(prod.id);
       if (added) {
+        playBeep('ok');
         setScannerStatus(`Agregado: ${prod.name} (${code})`, 'ok');
         showToast(`+${prod.name} al ticket`);
       } else {
+        playBeep('error');
         setScannerStatus(`Sin stock de ${prod.name}`, 'wait');
       }
     }
