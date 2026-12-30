@@ -141,7 +141,7 @@
       border-top: 1px solid var(--border);
       padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
       gap: 8px;
-      z-index: 60;
+      z-index: 70;
       box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
     }
 
@@ -760,7 +760,7 @@
       inset: 0;
       background: rgba(17, 24, 39, 0.65);
       backdrop-filter: blur(2px);
-      z-index: 80;
+      z-index: 90;
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -1129,11 +1129,11 @@
   <header>
     <div class="header-right">
       <div class="tabs">
-        <button id="top-tab-pos" class="tab-btn active" onclick="switchTab('pos')">Caja</button>
-        <button id="top-tab-stock" class="tab-btn" onclick="switchTab('stock')">Stock</button>
+        <button type="button" id="top-tab-pos" class="tab-btn active" onclick="switchTab('pos')">Caja</button>
+        <button type="button" id="top-tab-stock" class="tab-btn" onclick="switchTab('stock')">Stock</button>
       </div>
 
-      <button id="top-cart-btn" class="top-cart-btn" onclick="toggleMobileTicket()">
+      <button type="button" id="top-cart-btn" class="top-cart-btn" onclick="toggleMobileTicket()">
         <span>🧾</span>
         <span id="top-cart-count" class="cart-badge">0</span>
         <span id="top-cart-total">$0.00</span>
@@ -1180,7 +1180,7 @@
               <h2 id="active-ticket-title">🧾 Cliente 1</h2>
               <span id="ticket-count" style="font-size:0.82rem; color:var(--muted); font-weight:600;">0 productos</span>
             </div>
-            <button class="ticket-close-btn" onclick="toggleMobileTicket(false)">Cerrar ✕</button>
+            <button type="button" class="ticket-close-btn" onclick="toggleMobileTicket(false)">Cerrar ✕</button>
           </div>
 
           <div id="tickets-bar" class="tickets-bar"></div>
@@ -1196,8 +1196,8 @@
             </div>
 
             <div class="ticket-actions">
-              <button class="btn btn-secondary" onclick="clearTicket()">Vaciar</button>
-              <button class="btn btn-success" onclick="openPaymentModal()">Cobrar</button>
+              <button type="button" class="btn btn-secondary" onclick="clearTicket()">Vaciar</button>
+              <button type="button" class="btn btn-success" onclick="openPaymentModal()">Cobrar</button>
             </div>
           </div>
         </aside>
@@ -1210,7 +1210,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3 id="scanner-modal-title">📷 Escanear código de barras</h3>
-        <button class="modal-close" onclick="stopScanner()">✕</button>
+        <button type="button" class="modal-close" onclick="stopScanner()">✕</button>
       </div>
 
       <div class="scanner-box">
@@ -1232,7 +1232,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3 id="modal-pay-title">💵 Cobrar venta</h3>
-        <button class="modal-close" onclick="closePaymentModal()">✕</button>
+        <button type="button" class="modal-close" onclick="closePaymentModal()">✕</button>
       </div>
 
       <div class="modal-total-box">
@@ -1270,8 +1270,8 @@
       </div>
 
       <div class="modal-actions">
-        <button class="btn btn-secondary" onclick="closePaymentModal()">Cancelar</button>
-        <button id="btn-finalize" class="btn btn-success" onclick="finalizeTransaction()" disabled>
+        <button type="button" class="btn btn-secondary" onclick="closePaymentModal()">Cancelar</button>
+        <button type="button" id="btn-finalize" class="btn btn-success" onclick="finalizeTransaction()" disabled>
           Finalizar transacción
         </button>
       </div>
@@ -1300,7 +1300,7 @@
         </div>
       </div>
 
-      <button class="btn btn-primary" style="width:100%;" onclick="closeSuccessModal()">Listo</button>
+      <button type="button" class="btn btn-primary" style="width:100%;" onclick="closeSuccessModal()">Listo</button>
     </div>
   </div>
 
@@ -1386,15 +1386,15 @@
 
   <!-- Barra inferior fija en celulares -->
   <nav class="bottom-nav" aria-label="Navegación inferior">
-    <button id="nav-pos" class="bottom-nav-btn active" onclick="switchTab('pos')">
+    <button type="button" id="nav-pos" class="bottom-nav-btn active" onclick="switchTab('pos')">
       <span>🛒</span>
       <span>Caja</span>
     </button>
-    <button id="nav-stock" class="bottom-nav-btn" onclick="switchTab('stock')">
+    <button type="button" id="nav-stock" class="bottom-nav-btn" onclick="switchTab('stock')">
       <span>📦</span>
       <span>Stock</span>
     </button>
-    <button id="nav-ticket" class="bottom-nav-btn ticket-btn" onclick="toggleMobileTicket()">
+    <button type="button" id="nav-ticket" class="bottom-nav-btn ticket-btn" onclick="toggleMobileTicket()">
       <span>🧾 Ticket (<span id="bottom-cart-count">0</span>)</span>
       <span id="bottom-cart-total" class="bottom-ticket-meta">$0.00</span>
     </button>
@@ -1640,23 +1640,33 @@
     }
 
     function switchTab(tab) {
-      stopScanner();
-      currentTab = tab;
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.getElementById('view-' + tab).classList.add('active');
+      try {
+        stopScanner();
+      } catch (e) {}
 
-      document.getElementById('top-tab-pos').classList.toggle('active', tab === 'pos');
-      document.getElementById('top-tab-stock').classList.toggle('active', tab === 'stock');
-      document.getElementById('nav-pos').classList.toggle('active', tab === 'pos');
-      document.getElementById('nav-stock').classList.toggle('active', tab === 'stock');
+      currentTab = tab;
+
+      const rightCol = document.getElementById('right-column');
+      const backdrop = document.getElementById('ticket-backdrop');
+      if (rightCol) rightCol.classList.remove('open');
+      if (backdrop) backdrop.classList.remove('show');
+
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const targetView = document.getElementById('view-' + tab);
+      if (targetView) targetView.classList.add('active');
+
+      document.getElementById('top-tab-pos')?.classList.toggle('active', tab === 'pos');
+      document.getElementById('top-tab-stock')?.classList.toggle('active', tab === 'stock');
+      document.getElementById('nav-pos')?.classList.toggle('active', tab === 'pos');
+      document.getElementById('nav-stock')?.classList.toggle('active', tab === 'stock');
 
       if (tab === 'pos') {
         document.body.classList.add('pos-active');
         renderPOS();
       } else {
         document.body.classList.remove('pos-active');
-        toggleMobileTicket(false);
         renderStockTable();
+        window.scrollTo({ top: 0, behavior: 'instant' });
       }
     }
 
@@ -1832,10 +1842,10 @@
           <div class="client-tab ${isActive ? 'active' : ''}" onclick="switchTicket(${tk.id})">
             <span>${escapeHtml(tk.name)}</span>
             <span class="client-tab-count">${tk.items.length}</span>
-            ${tickets.length > 1 ? `<button class="client-tab-close" title="Cerrar ticket" onclick="closeTicket(${tk.id}, event)">✕</button>` : ''}
+            ${tickets.length > 1 ? `<button type="button" class="client-tab-close" title="Cerrar ticket" onclick="closeTicket(${tk.id}, event)">✕</button>` : ''}
           </div>
         `;
-      }).join('') + `<button class="add-ticket-btn" onclick="addNewTicket()">+ Cliente</button>`;
+      }).join('') + `<button type="button" class="add-ticket-btn" onclick="addNewTicket()">+ Cliente</button>`;
     }
 
     function renderAllTicketUI() {
@@ -1882,15 +1892,15 @@
                 <div class="ticket-item-name">${escapeHtml(p.name)}</div>
                 <div class="ticket-item-sub">${formatMoney(p.price)} / ${unit}</div>
               </div>
-              <button class="btn-icon-danger" title="Quitar" onclick="removeFromCart(${p.id})">✕</button>
+              <button type="button" class="btn-icon-danger" title="Quitar" onclick="removeFromCart(${p.id})">✕</button>
             </div>
             <div class="ticket-row-bottom">
               <div class="qty-controls">
-                <button class="qty-btn" onclick="changeQty(${p.id}, -${step})">-</button>
+                <button type="button" class="qty-btn" onclick="changeQty(${p.id}, -${step})">-</button>
                 <input class="qty-input" type="number" step="${isDecimalUnit(p.unit) ? '0.01' : '1'}" min="0" value="${formatQty(item.qty)}"
                        onchange="setQty(${p.id}, this.value)" />
                 <span class="ticket-unit-label">${unit}</span>
-                <button class="qty-btn" onclick="changeQty(${p.id}, ${step})">+</button>
+                <button type="button" class="qty-btn" onclick="changeQty(${p.id}, ${step})">+</button>
               </div>
               <span class="ticket-line-total">${formatMoney(p.price * item.qty)}</span>
             </div>
@@ -2029,13 +2039,15 @@
       clearTimeout(cooldownTimer);
       stopCameraStreamOnly();
 
-      document.getElementById('above-ticket-scanner').classList.remove('open');
-      document.getElementById('scanner-modal').classList.remove('show');
+      document.getElementById('above-ticket-scanner')?.classList.remove('open');
+      document.getElementById('scanner-modal')?.classList.remove('show');
 
       if (prevMode === 'pos-above' || prevMode === 'pos-modal') {
         const btn = document.getElementById('pos-scan-btn');
-        btn.classList.remove('active-scan');
-        btn.innerHTML = '📷 <span class="hide-xs">Escáner</span>';
+        if (btn) {
+          btn.classList.remove('active-scan');
+          btn.innerHTML = '📷 <span class="hide-xs">Escáner</span>';
+        }
       }
     }
 
@@ -2240,8 +2252,8 @@
             <td><span class="stock-badge ${badgeClass}">${formatQty(p.stock)} ${unit}</span></td>
             <td>
               <div class="td-actions">
-                <button class="btn btn-secondary btn-sm" onclick="editProduct(${p.id})">Editar</button>
-                <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Eliminar</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="editProduct(${p.id})">Editar</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Eliminar</button>
               </div>
             </td>
           </tr>
